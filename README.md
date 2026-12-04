@@ -229,10 +229,11 @@ Contributions are welcome! Here's how you can help:
 
 > Full release history lives on the [Releases](https://github.com/LyaQanYi/OmniCopilot/releases) page.
 
-### Unreleased
+### 0.5.4 — 2026-12-04
 
 - **MiniMax M4 / M3.1 Flash tool history**: preserve returned `reasoning_content` across tool-call continuations on both MiniMax providers, without fabricating missing reasoning; treat literal `<think>` tags in answer text as text. MiniMax M3 retains its existing inline-thinking behavior.
-- **Validation**: all 372 automated tests pass, including complete streamed tool-call round trips. This fix is not included in the already-published `v0.5.3` tag or VSIX; those remain unchanged.
+- **Validation**: all 372 automated tests pass, including complete streamed tool-call round trips. The fix has not been live-tested against vendor APIs.
+- **Upgrade**: install 0.5.4 to receive this fix; the published `v0.5.3` tag and VSIX remain unchanged. Package and lockfile versions are synchronized to **0.5.4**.
 
 ### 0.5.3 — 2026-12-04
 
