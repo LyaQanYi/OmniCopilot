@@ -2,7 +2,7 @@
 	"name": "omni-copilot",
 	"displayName": "OmniCopilot",
 	"description": "Use models from multiple LLM platforms (DeepSeek, Kimi, Qwen, MiniMax, GLM, Volcengine, MiMo, SiliconFlow, Tencent Hunyuan, StepFun, and more) in GitHub Copilot Chat as language model providers.",
-	"version": "0.5.2",
+	"version": "0.5.3",
 	"publisher": "LyaQanYi",
 	"license": "MIT",
 	"repository": "https://github.com/LyaQanYi/OmniCopilot",
@@ -110,7 +110,7 @@
 					"properties": {
 						"apiKey": {
 							"type": "string",
-							"description": "API key from platform.minimaxi.com (subscription and pay-as-you-go keys are not interchangeable)",
+							"description": "API key from platform.minimax.cn (subscription and pay-as-you-go keys are not interchangeable)",
 							"secret": true
 						}
 					}

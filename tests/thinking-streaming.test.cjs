@@ -200,23 +200,55 @@ test("tool_calls finish_reason ends thinking segment and starts a new id afterwa
 	assert.notEqual(thinking[2].id, thinking[0].id);
 });
 
-test("minimax inline <think> tags split across chunks keep segment id and reset after answer text", async (t) => {
-	const chunks = [
-		makeDeltaChunk({ content: "<thi" }),
-		makeDeltaChunk({ content: "nk>first " }),
-		makeDeltaChunk({ content: "thought</th" }),
-		makeDeltaChunk({ content: "ink>answer<think>second</think>" }),
-	];
-	const { parts } = await runStream(t, "minimax", "MiniMax-M3", chunks);
-	const thinking = parts.filter((p) => p instanceof MockLanguageModelThinkingPart);
-	const texts = parts.filter((p) => p instanceof MockLanguageModelTextPart);
+for (const vendorId of ["minimax", "minimax-intl"]) {
+	for (const modelId of ["MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3"]) {
+		test(`${vendorId}/${modelId}: split inline thinking tags preserve segment IDs`, async (t) => {
+			const chunks = [
+				makeDeltaChunk({ content: "<thi" }),
+				makeDeltaChunk({ content: "nk>first " }),
+				makeDeltaChunk({ content: "thought</th" }),
+				makeDeltaChunk({ content: "ink>answer<think>second</think>" }),
+			];
+			const { parts } = await runStream(t, vendorId, modelId, chunks);
+			const thinking = parts.filter((p) => p instanceof MockLanguageModelThinkingPart);
+			const texts = parts.filter((p) => p instanceof MockLanguageModelTextPart);
 
-	assert.deepEqual(thinking.map((p) => p.value), ["first ", "thought", "second"]);
-	assert.deepEqual(texts.map((p) => p.value), ["answer"]);
-	assert.ok(thinking[0].id.length > 0);
-	assert.equal(thinking[1].id, thinking[0].id);
-	assert.notEqual(thinking[2].id, thinking[0].id);
-});
+			assert.deepEqual(thinking.map((p) => p.value), ["first ", "thought", "second"]);
+			assert.deepEqual(texts.map((p) => p.value), ["answer"]);
+			assert.ok(thinking[0].id.length > 0);
+			assert.equal(thinking[1].id, thinking[0].id);
+			assert.notEqual(thinking[2].id, thinking[0].id);
+		});
+	}
+}
+
+for (const vendorId of ["stepfun-step-plan", "stepfun-step-plan-cn"]) {
+	for (const model of getVendorConfig(vendorId).models) {
+		test(`${vendorId}/${model.id}: legacy None still streams reasoning and tool calls`, async (t) => {
+			const { parts, requests } = await runStream(t, vendorId, model.id, [
+				makeDeltaChunk({ reasoning_content: "plan ", content: "" }),
+				makeDeltaChunk({ reasoning_content: "first" }),
+				makeDeltaChunk({ content: "answer" }),
+				makeDeltaChunk({ tool_calls: [{
+					index: 0, id: "call_1", type: "function",
+					function: { name: "read", arguments: '{"path":"src/models.ts"}' },
+				}] }, "tool_calls"),
+			], { modelOptions: { thinkingBudget: "none" } });
+			assert.equal(requests[0].body.reasoning_format, "deepseek-style");
+			assert.equal("thinking" in requests[0].body, false);
+			const thinking = parts.filter((p) => p instanceof MockLanguageModelThinkingPart);
+			assert.deepEqual(thinking.map((p) => p.value), ["plan ", "first"]);
+			assert.ok(thinking[0].id.length > 0);
+			assert.equal(thinking[0].id, thinking[1].id);
+			assert.deepEqual(parts.filter((p) => p instanceof MockLanguageModelTextPart)
+				.map((p) => p.value), ["answer"]);
+			const tools = parts.filter((p) => p instanceof MockLanguageModelToolCallPart);
+			assert.equal(tools.length, 1);
+			assert.equal(tools[0].name, "read");
+			assert.deepEqual(tools[0].input, { path: "src/models.ts" });
+		});
+	}
+}
 
 test("reasoningEffort none suppresses thinking output for reasoning_content and inline <think> tags", async (t) => {
 	const qwenRun = await runStream(
