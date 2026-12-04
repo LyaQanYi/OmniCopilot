@@ -228,6 +228,11 @@ src/
 
 > 完整历史版本日志见 [Releases](https://github.com/LyaQanYi/OmniCopilot/releases) 页面。
 
+### 未发布
+
+- **MiniMax M4 / M3.1 Flash 工具调用历史**：国内及国际两个提供方均完整回传工具续轮中的 `reasoning_content`，缺失时不伪造思考内容；正文中的 `<think>` 标签按普通文本处理。MiniMax M3 保持原有内联思考行为。
+- **验证**：372 项自动化测试全部通过，覆盖完整的流式工具调用续轮。本修复不包含在已发布的 `v0.5.3` 标签及 VSIX 中，已发布产物保持不变。
+
 ### 0.5.3 — 2026-12-04
 
 - **MiniMax M4** 登陆国内及国际两个 MiniMax vendor —— 1M 上下文、262,144 token 输出、视觉输入、五档恒开思考（`low/medium/high/xhigh/max`，扩展默认 `high`）

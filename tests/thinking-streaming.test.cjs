@@ -201,7 +201,7 @@ test("tool_calls finish_reason ends thinking segment and starts a new id afterwa
 });
 
 for (const vendorId of ["minimax", "minimax-intl"]) {
-	for (const modelId of ["MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3"]) {
+	for (const modelId of ["MiniMax-M3"]) {
 		test(`${vendorId}/${modelId}: split inline thinking tags preserve segment IDs`, async (t) => {
 			const chunks = [
 				makeDeltaChunk({ content: "<thi" }),
@@ -220,6 +220,110 @@ for (const vendorId of ["minimax", "minimax-intl"]) {
 			assert.notEqual(thinking[2].id, thinking[0].id);
 		});
 	}
+}
+
+for (const vendorId of ["minimax", "minimax-intl"]) {
+	for (const modelId of ["MiniMax-M4", "MiniMax-M3.1-Flash"]) {
+		for (const legacyNone of [false, true]) {
+			test(`${vendorId}/${modelId}: split reasoning survives a tool round trip${legacyNone ? " with legacy None" : ""}`, async (t) => {
+				const options = legacyNone ? { modelOptions: { thinkingBudget: "none" } } : {};
+				const user = {
+					role: mockVscode.LanguageModelChatMessageRole.User,
+					content: [new MockLanguageModelTextPart("Inspect the model catalog")],
+				};
+				const first = await runStream(t, vendorId, modelId, [
+					makeDeltaChunk({ reasoning_content: "inspect ", content: "" }),
+					makeDeltaChunk({ reasoning_content: "the catalog" }),
+					makeDeltaChunk({ content: "Reading the model definitions." }),
+					makeDeltaChunk({ tool_calls: [{
+						index: 0, id: "call_1", type: "function",
+						function: { name: "read", arguments: '{"path":"src/models.ts"}' },
+					}] }, "tool_calls"),
+				], options, [user]);
+				const second = await runStream(t, vendorId, modelId, [
+					makeDeltaChunk({ content: "The catalog is correct." }, "stop"),
+				], options, [
+					user,
+					{ role: mockVscode.LanguageModelChatMessageRole.Assistant, content: first.parts },
+					{
+						role: mockVscode.LanguageModelChatMessageRole.User,
+						content: [new MockLanguageModelToolResultPart("call_1", "model definitions")],
+					},
+				]);
+				assert.equal(second.requests.length, 1);
+				assert.deepEqual(second.requests[0].body.messages, [
+					{ role: "user", content: "Inspect the model catalog" },
+					{
+						role: "assistant", content: "Reading the model definitions.",
+						reasoning_content: "inspect the catalog",
+						tool_calls: [{ id: "call_1", type: "function",
+							function: { name: "read", arguments: '{"path":"src/models.ts"}' } }],
+					},
+					{ role: "tool", content: "model definitions", tool_call_id: "call_1" },
+				]);
+				assert.deepEqual(second.parts.map((part) => part.value), ["The catalog is correct."]);
+			});
+		}
+
+		test(`${vendorId}/${modelId}: split reasoning leaves literal thinking tags in answer text`, async (t) => {
+			const { parts } = await runStream(t, vendorId, modelId, [
+				makeDeltaChunk({ reasoning_content: "explain the syntax" }),
+				makeDeltaChunk({ content: "Use <thi" }),
+				makeDeltaChunk({ content: "nk>literal</think> tags." }),
+			]);
+			assert.deepEqual(parts.filter((part) => part instanceof MockLanguageModelThinkingPart)
+				.map((part) => part.value), ["explain the syntax"]);
+			assert.equal(parts.filter((part) => part instanceof MockLanguageModelTextPart)
+				.map((part) => part.value).join(""), "Use <think>literal</think> tags.");
+		});
+
+		test(`${vendorId}/${modelId}: array thinking is joined and absent thinking is not backfilled`, async (t) => {
+			const history = [
+				{
+					role: mockVscode.LanguageModelChatMessageRole.Assistant,
+					content: [
+						new MockLanguageModelThinkingPart(["first ", "second"], "seg-1"),
+						new MockLanguageModelToolCallPart("call_1", "read", { path: "src/models.ts" }),
+					],
+				},
+				{
+					role: mockVscode.LanguageModelChatMessageRole.User,
+					content: [new MockLanguageModelToolResultPart("call_1", "definitions")],
+				},
+				{
+					role: mockVscode.LanguageModelChatMessageRole.Assistant,
+					content: [new MockLanguageModelToolCallPart("call_2", "read", { path: "package.json" })],
+				},
+				{
+					role: mockVscode.LanguageModelChatMessageRole.User,
+					content: [new MockLanguageModelToolResultPart("call_2", "manifest")],
+				},
+				{
+					role: mockVscode.LanguageModelChatMessageRole.Assistant,
+					content: [new MockLanguageModelThinkingPart("done thinking", "seg-2"),
+						new MockLanguageModelTextPart("done")],
+				},
+			];
+			const { requests } = await runStream(t, vendorId, modelId, [], {}, history);
+			const sent = requests[0].body.messages;
+			assert.equal(sent[0].reasoning_content, "first second");
+			assert.equal(sent[0].content, "");
+			assert.equal("reasoning_content" in sent[1], false);
+			assert.equal("reasoning_content" in sent[2], false);
+			assert.equal("reasoning_content" in sent[3], false);
+			assert.equal(sent[4].reasoning_content, "done thinking");
+			assert.equal(sent[4].content, "done");
+		});
+	}
+
+	test(`${vendorId}/MiniMax-M3: split-reasoning passthrough remains model-specific`, async (t) => {
+		const { requests } = await runStream(t, vendorId, "MiniMax-M3", [], {}, [{
+			role: mockVscode.LanguageModelChatMessageRole.Assistant,
+			content: [new MockLanguageModelThinkingPart("prior reasoning", "seg-1"),
+				new MockLanguageModelToolCallPart("call_1", "read", {})],
+		}]);
+		assert.equal("reasoning_content" in requests[0].body.messages[0], false);
+	});
 }
 
 for (const vendorId of ["stepfun-step-plan", "stepfun-step-plan-cn"]) {

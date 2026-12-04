@@ -370,13 +370,12 @@ function getEffectiveMaxInputTokens(
 	return applyContextLength(modelMaxInputTokens, contextLength, customContextLength);
 }
 
-/**
- * Vendors whose APIs accept the `reasoning_content` field on messages.
- * Vendors not listed here (Volcengine, MiniMax, generic/custom) may reject
- * requests that contain the field.
- */
-function supportsReasoningContent(vendorId?: string): boolean {
+// Unlisted endpoints may reject reasoning_content in message history.
+function supportsReasoningContent(vendorId?: string, modelId?: string): boolean {
 	switch (vendorId) {
+		case "minimax":
+		case "minimax-intl":
+			return modelId === "MiniMax-M4" || modelId === "MiniMax-M3.1-Flash";
 		case "deepseek":
 		case "qwen":
 		case "moonshot":
@@ -422,6 +421,7 @@ function convertRole(
 interface BuildMessagesOptions {
 	supportsVision: boolean;
 	vendorId?: string;
+	modelId: string;
 	/** Whether thinking is enabled for this turn — MiMo gates its
 	 * reasoning_content echo on it. */
 	thinking?: boolean;
@@ -436,7 +436,7 @@ function buildOpenAIMessages(
 	messages: readonly vscode.LanguageModelChatRequestMessage[],
 	opts: BuildMessagesOptions,
 ): OpenAIMessage[] {
-	const includeReasoning = supportsReasoningContent(opts.vendorId);
+	const includeReasoning = supportsReasoningContent(opts.vendorId, opts.modelId);
 	// MiMo's deep-thinking contract requires reasoning_content only on
 	// assistant turns that carry tool_calls, and only while thinking is
 	// on. Serializing it on plain turns would re-send (and re-bill) the
@@ -619,7 +619,7 @@ export class MultiModelChatProvider
 		const supportsVision =
 			isVisionEnabled() && (modelDef?.capabilities.imageInput ?? false);
 
-		let apiMessages = this.convertMessages(messages, supportsVision, thinking);
+		let apiMessages = this.convertMessages(messages, supportsVision, thinking, model.id);
 		const apiTools = this.convertTools(options.tools);
 		const maxTokens = options.modelOptions?.maxTokens as number | undefined;
 
@@ -701,13 +701,9 @@ export class MultiModelChatProvider
 			);
 
 			const toolCallBuilders = new Map<number, ToolCallBuilder>();
-			// Inline tag parsing is only for vendors that embed thinking in
-			// `content` as literal <think> tags (MiniMax). reasoning_content
-			// vendors (DeepSeek, GLM, Kimi, Qwen, Volcengine, …) must NOT be
-			// scanned: their answer may legitimately quote the tags (e.g. when
-			// reviewing this very codebase), and a literal tag would flip the
-			// parser and misroute answer text into thinking parts.
-			const inlineThinkTags = this.vendorConfig.inlineThinkTags === true;
+			// Split-reasoning models may quote literal <think> tags in their answers.
+			const inlineThinkTags = this.vendorConfig.inlineThinkTags === true &&
+				!supportsReasoningContent(this.vendorConfig.vendorId, model.id);
 			let thinkingState: ThinkingState = {
 				buffer: "",
 				insideThinking: false,
@@ -865,10 +861,12 @@ export class MultiModelChatProvider
 		messages: readonly vscode.LanguageModelChatRequestMessage[],
 		supportsVision: boolean,
 		thinking: boolean,
+		modelId: string,
 	): OpenAIMessage[] {
 		return buildOpenAIMessages(messages, {
 			supportsVision,
 			vendorId: this.vendorConfig.vendorId,
+			modelId,
 			thinking,
 		});
 	}
