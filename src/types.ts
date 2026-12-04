@@ -296,9 +296,35 @@ export const ALWAYS_EFFORT_HIGH_MAX_SCHEMA = {
 	},
 } as const;
 
-// Five-level effort menu for MiniMax M3.1 (always-on thinking, tunable depth
-// low…max including the xhigh tier) per models.dev.
-export const MINIMAX_M31_EFFORT_SCHEMA = {
+export const ALWAYS_EFFORT_LOW_HIGH_SCHEMA = {
+	properties: {
+		reasoningEffort: {
+			type: "string",
+			title: "Thinking Effort",
+			enum: ["low", "high"],
+			enumItemLabels: ["Low", "High"],
+			enumDescriptions: ["Faster responses", "Deeper reasoning"],
+			default: "high",
+			group: "navigation",
+		},
+	},
+} as const;
+
+export const ALWAYS_EFFORT_LOW_MEDIUM_HIGH_SCHEMA = {
+	properties: {
+		reasoningEffort: {
+			type: "string",
+			title: "Thinking Effort",
+			enum: ["low", "medium", "high"],
+			enumItemLabels: ["Low", "Medium", "High"],
+			enumDescriptions: ["Faster responses", "Balanced", "Deeper reasoning"],
+			default: "medium",
+			group: "navigation",
+		},
+	},
+} as const;
+
+export const ALWAYS_EFFORT_FIVE_LEVEL_SCHEMA = {
 	properties: {
 		reasoningEffort: {
 			type: "string",
@@ -318,12 +344,7 @@ export const MINIMAX_M31_EFFORT_SCHEMA = {
 	},
 } as const;
 
-// Models whose thinking is always on server-side. Single source of truth
-// for the provider's always-on enforcement: a legacy "none" from
-// programmatic callers can never serialize a disabling thinking object for
-// them. Picker menus come from ModelInfo.effortMenu in the catalog — every
-// always-thinking ID that exposes a menu (K3 / K3.1 / the GLM-5.3 family
-// / MiniMax-M3.1-Flash and its Preview alias) is annotated there.
+// Prevent legacy "none" requests from disabling models without a thinking-off mode.
 export const ALWAYS_THINKING_MODEL_IDS: ReadonlySet<string> = new Set([
 	"k3.1-pro",
 	"k3.1-pro-highspeed",
@@ -342,8 +363,14 @@ export const ALWAYS_THINKING_MODEL_IDS: ReadonlySet<string> = new Set([
 	"umans-coder",
 	"umans-glm-5.3-flash",
 	"glm-5-3-flash-260828",
+	"MiniMax-M4",
 	"MiniMax-M3.1-Flash",
-	"MiniMax-M3.1-Flash-Preview",
+	"step-5",
+	"step-5-preview",
+	"step-3.7-flash",
+	"step-3.5-flash",
+	"step-3.5-flash-2603",
+	"step-router-v1",
 ]);
 
 // DeepSeek V4 menu — the one effort-capable family where "None" genuinely
@@ -398,7 +425,9 @@ export type EffortMenu =
 	| "none-high" // SenseNova glm-5.2/deepseek-v4-flash: none|high only (THINKING_EFFORT_NONE_HIGH_SCHEMA)
 	| "low-high-max" // always-on K3/GLM-5.3 (ALWAYS_THINKING_EFFORT_SCHEMA)
 	| "high-max" // always-on GLM-5.2 family (ALWAYS_EFFORT_HIGH_MAX_SCHEMA)
-	| "low-medium-high-xhigh-max"; // MiniMax M3.1 (MINIMAX_M31_EFFORT_SCHEMA)
+	| "low-high"
+	| "low-medium-high"
+	| "low-medium-high-xhigh-max";
 
 export const EFFORT_MENU_SCHEMAS: Record<
 	EffortMenu,
@@ -413,7 +442,9 @@ export const EFFORT_MENU_SCHEMAS: Record<
 	"none-high": THINKING_EFFORT_NONE_HIGH_SCHEMA,
 	"low-high-max": ALWAYS_THINKING_EFFORT_SCHEMA,
 	"high-max": ALWAYS_EFFORT_HIGH_MAX_SCHEMA,
-	"low-medium-high-xhigh-max": MINIMAX_M31_EFFORT_SCHEMA,
+	"low-high": ALWAYS_EFFORT_LOW_HIGH_SCHEMA,
+	"low-medium-high": ALWAYS_EFFORT_LOW_MEDIUM_HIGH_SCHEMA,
+	"low-medium-high-xhigh-max": ALWAYS_EFFORT_FIVE_LEVEL_SCHEMA,
 };
 
 // `configurationSchema` is declared on the `chatProvider` proposed API
@@ -435,7 +466,9 @@ export type ModelPickerChatInformation = vscode.LanguageModelChatInformation & {
 		| typeof THINKING_EFFORT_NONE_HIGH_SCHEMA
 		| typeof ALWAYS_THINKING_EFFORT_SCHEMA
 		| typeof ALWAYS_EFFORT_HIGH_MAX_SCHEMA
-		| typeof MINIMAX_M31_EFFORT_SCHEMA
+		| typeof ALWAYS_EFFORT_LOW_HIGH_SCHEMA
+		| typeof ALWAYS_EFFORT_LOW_MEDIUM_HIGH_SCHEMA
+		| typeof ALWAYS_EFFORT_FIVE_LEVEL_SCHEMA
 		| typeof THINKING_TOGGLE_SCHEMA;
 };
 

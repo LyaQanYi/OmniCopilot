@@ -48,12 +48,32 @@ async function captureRequest(t, vendorId, modelId, options) {
 }
 
 for (const vendorId of ["minimax", "minimax-intl"]) {
-	for (const modelId of ["MiniMax-M3.1-Flash", "MiniMax-M3.1-Flash-Preview"]) {
+	test(`${vendorId}: current model catalog and official endpoint`, () => {
+		const vendor = getVendorConfig(vendorId);
+		assert.deepEqual(vendor.models.map((model) => model.id), [
+			"MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3",
+		]);
+		assert.equal(vendor.defaultBaseUrl, vendorId === "minimax"
+			? "https://api.minimax.cn/v1" : "https://api.minimax.io/v1");
+		for (const model of vendor.models) {
+			assert.equal(model.baseUrl, vendor.defaultBaseUrl);
+			assert.equal(model.maxInputTokens, 1000000);
+			assert.equal(model.maxOutputTokens, model.id === "MiniMax-M4" ? 262144 : 524288);
+			assert.deepEqual(model.capabilities, { imageInput: true, toolCalling: true });
+		}
+	});
+	for (const modelId of ["MiniMax-M4", "MiniMax-M3.1-Flash"]) {
 		test(`${vendorId}/${modelId}: default picker effort reaches the API`, async (t) => {
-			const { model, body } = await captureRequest(t, vendorId, modelId, {});
+			const { model, body } = await captureRequest(t, vendorId, modelId, {
+				modelOptions: { maxTokens: modelId === "MiniMax-M4" ? 262144 : 524288 },
+			});
 			const menu = model.configurationSchema.properties.reasoningEffort;
 			assert.deepEqual(menu.enum, ["low", "medium", "high", "xhigh", "max"]);
+			assert.equal(menu.default, "high");
 			assert.equal(body.reasoning_effort, menu.default);
+			assert.equal(body.max_completion_tokens, modelId === "MiniMax-M4" ? 262144 : 524288);
+			assert.equal("max_tokens" in body, false);
+			assert.equal("reasoning_format" in body, false);
 			assert.deepEqual(body.thinking, { type: "adaptive" });
 		});
 		for (const effort of ["low", "medium", "high", "xhigh", "max"]) {

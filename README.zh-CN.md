@@ -18,16 +18,16 @@
 | Alibaba Token Plan | `qwen` | auto、qwen4-max、qwen3.8-max、qwen3.8-flash、qwen3.7-max、qwen3.7-plus、qwen3.6-flash、glm-5.3、glm-5.2、deepseek-v4-pro(-0813)、deepseek-v4-flash-0731、deepseek-v4.1-flash(-1017) |
 | Alibaba Coding Plan（通义编程方案） | `alibaba-coding-plan-cn` | qwen3.7-plus、qwen3.6-plus、qwen3-coder-plus、qwen3-coder-next、qwen3-max、glm-5、kimi-k2.5、MiniMax-M2.5 |
 | Alibaba Coding Plan（国际） | `alibaba-coding-plan` | 同上 8 款模型（国际端点） |
-| MiniMax Token Plan CN | `minimax` | MiniMax-M3.1-Flash, MiniMax-M3.1-Flash-Preview, MiniMax-M3 |
-| MiniMax International | `minimax-intl` | MiniMax-M3.1-Flash, MiniMax-M3.1-Flash-Preview, MiniMax-M3 |
+| MiniMax Token Plan CN | `minimax` | MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3 |
+| MiniMax International | `minimax-intl` | MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3 |
 | 火山引擎编程计划 Coding Plan | `volcengine` | doubao-seed-2.1-pro, doubao-seed-2.1-turbo, doubao-seed-2.1-lite, doubao-seed-2.0-mini, doubao-seed-2.0-lite, doubao-seed-evolving, minimax-m3, kimi-k2.7-code, kimi-k2.8-preview, kimi-k3, glm-5.3, glm-5.3-flash, deepseek-v4-flash, deepseek-v4-pro, deepseek-v4.1-flash |
 | 火山引擎智能体计划 Agent Plan | `volcengine-agent-plan` | 与 Coding Plan 相同的 13 个基础模型（kimi-k3 需 Medium 及以上套餐） |
 | 火山引擎 Ark（按量） | `volcengine-ark` | doubao-seed-2-1-pro/turbo、2-0-pro/mini/lite/code、seed-evolving（带日期快照 ID）、glm-5-2、glm-5-3-flash、deepseek-v4 ga 快照 |
 | 腾讯混元编程计划 | `tencent-coding-plan` | hunyuan-2.0-thinking、hunyuan-2.0-instruct、hunyuan-t1、hunyuan-turbos、tc-code-latest、glm-5、kimi-k2.5、minimax-m2.5 |
 | 腾讯混元 Token Plan | `tencent-token-plan` | hy4-preview、hy3 |
 | 腾讯 TokenHub | `tencent-tokenhub` | hy4-preview、hy3 |
-| 阶跃星辰 Step Plan | `stepfun-step-plan-cn` | step-5-preview、step-3.7-flash、step-3.5-flash |
-| 阶跃星辰 Step Plan（国际） | `stepfun-step-plan` | step-5-preview、step-3.7-flash、step-3.5-flash |
+| 阶跃星辰 Step Plan | `stepfun-step-plan-cn` | step-5、step-5-preview、step-3.7-flash、step-3.5-flash、step-3.5-flash-2603、step-router-v1 |
+| 阶跃星辰 Step Plan（国际） | `stepfun-step-plan` | step-5、step-5-preview、step-3.7-flash、step-3.5-flash、step-3.5-flash-2603 |
 | 中电信 SCNet Token Plan | `scnet-token-plan` | DeepSeek-V4.1-Flash、DeepSeek-V4-Pro、DeepSeek-V4-Flash、GLM-5.3(-Flash)、GLM-5.2、Kimi-K3、Kimi-K2.7-Code、MiniMax-M3、Qwen3.8-Max、Qwen3.8-Flash |
 | 硅基流动 | `siliconflow-cn` | zai-org/GLM-5.2、Pro/Kimi-K2.6、DeepSeek-V4-Pro/Flash、Qwen3.5-397B-A17B、Step-3.5-Flash |
 | 硅基流动（国际） | `siliconflow` | zai-org/GLM-5.3(-Flash)、GLM-5.2、Kimi-K3、Kimi-K2.7-Code、DeepSeek-V4-Pro/Flash、Qwen3.8-2.4T-A95B、MiniMax-M3、LongCat-2.0、Hy3、gpt-oss-120b |
@@ -47,7 +47,9 @@
 > [!NOTE]
 > 0.5.0 新增的 23 个提供方（硅基流动×2、腾讯混元×3、阶跃×2、SCNet、阿里 Coding Plan×2、MiniMax 国际版、Moonshot 国际版、Kimi 国际版、MiMo SGP/AMS/按量、Umans、LongCat、商汤、夸娥、智谱/Z.AI/Ark 按量）的模型阵容、上下文/输出上限与思考参数域均取自 [models.dev](https://models.dev)（社区维护的模型目录，数据截至 2026-10-01）。其中 13 家已经实测（见上方「已测试且可用」）；其余 10 家——**腾讯混元 Coding/Token Plan/TokenHub、阶跃 Step Plan（国际+CN）、SCNet、Umans、LongCat、夸娥、火山 Ark 按量**——为 models.dev 口径、遵循同一套 OpenAI 兼容契约但未实测，端点协议与 Key 体系以各官方文档为准，遇到 4xx/参数错误欢迎提 issue。
 
-> **MiniMax 升级说明**：`minimax` 与 `minimax-intl` 的选择器已移除 `MiniMax-M2.7`、`MiniMax-M2.7-highspeed` 和 `MiniMax-M2.5`。如果此前选用了这些模型，请在升级后于 Copilot Chat 中重新选择 `MiniMax-M3.1-Flash`；已保存的选择不会自动迁移。Preview 条目保留为兼容别名，第三方托管的 M2.5 条目不受影响。
+> **MiniMax 更新（2026-12-04）**：国内及国际均新增 `MiniMax-M4`（1M 上下文、262,144 token 输出），保留 M3.1 Flash 与 M3（524,288 token 输出）。国内端点按[官方 OpenAI API 文档](https://platform.minimax.cn/docs/api-reference/text-openai-api.md)更新为 `https://api.minimax.cn/v1`。`MiniMax-M3.1-Flash-Preview` 已不在[官方当前模型列表](https://platform.minimax.io/docs/faq/models)中，因此从选择器移除，但这不代表已确认旧 API ID 拒绝调用。如此前选择了 Preview 或已移除的 M2.x，请重新选择 M4 或 M3.1 Flash；已保存的选择不会自动迁移。第三方托管模型不变。
+
+> **阶跃更新（2026-12-04）**：模型列表对齐[国内 Step Plan 文档](https://platform.stepfun.com/docs/zh/step-plan/overview.md)与[国际 Step Plan 文档](https://platform.stepfun.ai/docs/en/step-plan/overview)，两地均新增 Step 5（1M 上下文、65,536 token 输出）及 Step 3.5 Flash 2603。`step-router-v1` 仅加入国内列表，限纯文本；按较小路由目标保守设定 256,000 token 上下文，输出上限 65,536。Step 系列只提供官方文档中的思考档位，不再提供未受支持的 None 开关；请求显式使用 `reasoning_content` 返回思考内容。358 项自动化测试全部通过，维护者已确认 0.5.3 VSIX 实测通过；这不代表所有区域端点及模型组合均已验证。
 
 ## 已测试且可用
 
@@ -91,31 +93,31 @@
 - [ ] 测试 GLM Coding Plan（Z.AI 国际版，`glm-coding-plan`）
 - [ ] 测试未实测的 models.dev 口径提供方：腾讯混元 Coding/Token Plan/TokenHub、阶跃 Step Plan（国际+CN）、SCNet、Umans、LongCat、夸娥、火山 Ark 按量
 - [ ] 将 vendor 专属序列化开关下沉为 `VendorConfig` 标志位（`outputLimitField`、`acceptsReasoningContent`、`kimiHeaders`、`mimoReasoningContract`、`maxCompletionTokens`、`toolStream`），替代目前散落在 api.ts / provider.ts / extension.ts 的按 vendor ID 的 OR 判断链（review #24，0.5.0 延后）
-- [ ] 把临时序列化验证圆化为自动化测试（`node --test`）：MiMo 工具循环历史回填（thinking 开/关，含 VS Code 丢弃思考 part 的历史）、THINKING_BUDGET 映射、按模型菜单的 effort 钳制、194 模型菜单目录断言
+- [ ] 把临时序列化验证圆化为自动化测试（`node --test`）：MiMo 工具循环历史回填（thinking 开/关，含 VS Code 丢弃思考 part 的历史）、THINKING_BUDGET 映射、按模型菜单的 effort 钳制、199 模型菜单目录断言
 - [ ] 验证思考力度（DeepSeek None/High/Max；其他 None/Low/Medium/High 或 None/On）在各提供方上是否真实生效
 - [ ] 决定 0.5.0 是否走 marketplace pre-release 通道发布（尚有 10 家提供方未实测）
 - [ ] 未完待续……
 
 ## 功能
 
-- **多平台支持**：接入 30+ 个大模型平台/端点，共 194 款模型
+- **多平台支持**：接入 30+ 个大模型平台/端点，共 199 款模型
 - **每模型独立的思考力度选择**：在 Copilot 模型选择器里 hover 任一支持思考的模型，**就地**为这一轮对话选思考等级——不再需要切全局开关
   - **DeepSeek V4** 菜单：None / Low / High / Max（对齐 V4 API 的 reasoning_effort 取值；思考默认开启，None 显式关闭）
   - **Kimi K3**（Code Plan 的 k3 / k3-256k、开放平台及国际版的 kimi-k3、火山托管的 kimi-k3）：Low / High / Max——无 None 档，思考始终开启；两端都映射到 reasoning_effort
   - **Kimi for Coding**（Code Plan 的 kimi-for-coding，当前为 K2.8 Preview）：None / Low / High / Max——None 显式关闭思考
   - **GLM-5.4 / GLM-5.3 家族**菜单：Low / High / Max——无 None 档，思考始终开启（含两个 Coding Plan 上的 GLM-5.4、GLM-5.3-Highspeed / FlashX、硅基流动与 SCNet/Umans/商汤等托管的 GLM-5.3；Coding 端点会把 glm-5.1、glm-4.7 等旧 ID 自动路由到 5.3 系）
   - **GLM-5.2 家族**菜单：High / Max——思考恒开且原生域只有 high|max（Z.AI Coding Plan、智谱/Z.AI 按量、硅基流动托管）
-  - **MiniMax M3.1** 菜单：Low / Medium / High / XHigh / Max 五档（思考恒开，原生 reasoning_effort 全域）
+  - **MiniMax M4 / M3.1 Flash 与 Step 5**：Low / Medium / High / XHigh / Max 五档，无 None；扩展默认 High（MiniMax API 自身默认 Max）
   - **硅基流动托管的 Kimi/DeepSeek/Qwen/MiniMax/LongCat/Hy3/gpt-oss**：None / Low / High / Max——映射到 enable_thinking + thinking_budget（128–32768）
   - **SCNet / 商汤托管的 DeepSeek V4 Pro**：None / High / Max（原生域 high|max，low/medium 自动收敛到 high）
   - **Qwen4 Max**（`qwen`）：None / Low / High / XHigh（默认 High）—— 混合 `enable_thinking` 开关 + 原生 `reasoning_effort`
-  - 4 档菜单（None / Low / Medium / High）：通义千问推理款、阶跃 Step 5 Preview / Step 3.7 Flash、Ark/火山 doubao 系、Ark 托管的 GLM-5.2、Umans 与商汤的 Qwen/effort 款
-  - **阶跃 Step 3.5 Flash**：None / Low / High——原生域没有 medium 档
+  - 4 档菜单（None / Low / Medium / High）：通义千问推理款、Ark/火山 doubao 系、Ark 托管的 GLM-5.2、Umans 与商汤的 Qwen/effort 款
+  - **阶跃 Step 5 Preview / Step 3.7 Flash / Step Router V1**：Low / Medium / High；**Step 3.5 Flash / 2603**：Low / High——仅提供文档支持的档位，不提供思考关闭开关
   - 2 档菜单（None / On）：仅支持思考开关、无 effort 等级的模型（Kimi K2.6、MiniMax-M3、5.3 之前的 GLM、GLM-5V/5-Turbo、GLM-4.7、腾讯混元 hy3/hy4 与托管款、Alibaba Coding Plan 推理款、MiMo v2.6 全系）——MiniMax-M3 与 MiMo 的 None 是真关闭思考
   - 思考锁定的模型不提供菜单：K2.7 Code 高速档（Code Plan 的 kimi-for-coding-highspeed、开放平台/国际版的 kimi-k2.7-code(-highspeed)）、MiniMax M2.x、硅基流动 CN 的部分快照款——它们的"None"要么被静默换模型、要么思考照样运行
 - **思考 UI**：支持推理的模型会通过 `LanguageModelThinkingPart` 展示可折叠的思考过程
 - **上下文用量显示**：请求携带 `stream_options: { include_usage: true }` 并把真实 token 用量回报给 Copilot Chat，上下文指示条显示实际用量而不是 0；首轮拿到真实用量前以 CJK 感知估算兜底（中文 ≈ 1 token/字）
-- **视觉支持**：目录中标注 `imageInput` 的模型（deepseek-flash、GLM-5.4/5.3-Flash/FlashX/4.6V/5V-Turbo、Kimi K2.5+/K3、MiniMax-M3/M3.1、Qwen 视觉款、doubao 全系、MiMo v2.6 全系、step-5/3.7、Umans 系、商汤 6.8 等）可以读取 Copilot Chat 中附加的图片
+- **视觉支持**：目录中标注 `imageInput` 的模型（deepseek-flash、GLM-5.4/5.3-Flash/FlashX/4.6V/5V-Turbo、Kimi K2.5+/K3、MiniMax-M4/M3.1/M3、Qwen 视觉款、doubao 全系、MiMo v2.6 全系、step-5/3.7、Umans 系、商汤 6.8 等）可以读取 Copilot Chat 中附加的图片
 - **工具调用**：兼容模型的函数调用支持
 
 ## 使用方法
@@ -225,6 +227,20 @@ src/
 ## 更新日志
 
 > 完整历史版本日志见 [Releases](https://github.com/LyaQanYi/OmniCopilot/releases) 页面。
+
+### 未发布
+
+- **MiniMax M4 / M3.1 Flash 工具调用历史**：国内及国际两个提供方均完整回传工具续轮中的 `reasoning_content`，缺失时不伪造思考内容；正文中的 `<think>` 标签按普通文本处理。MiniMax M3 保持原有内联思考行为。
+- **验证**：372 项自动化测试全部通过，覆盖完整的流式工具调用续轮。本修复不包含在已发布的 `v0.5.3` 标签及 VSIX 中，已发布产物保持不变。
+
+### 0.5.3 — 2026-12-04
+
+- **MiniMax M4** 登陆国内及国际两个 MiniMax vendor —— 1M 上下文、262,144 token 输出、视觉输入、五档恒开思考（`low/medium/high/xhigh/max`，扩展默认 `high`）
+- **MiniMax 模型目录与端点** 对齐官方文档：国内 API 更新为 `api.minimax.cn/v1`；保留 M3 与 M3.1 Flash；从选择器移除官方当前列表未列出的 M3.1 Flash Preview；国际 M3 上限修正为 1M 上下文 / 524,288 token 输出
+- **阶跃 Step Plan** 国内及国际均新增 **Step 5**（1M 上下文、65,536 token 输出、视觉输入、五档思考）和 **Step 3.5 Flash 2603**；国内额外新增纯文本 **Step Router V1**（保守 256K 上下文、65,536 token 输出）
+- **阶跃思考参数** 仅提供官方支持的档位，不再提供 None；请求显式使用 `reasoning_content` 返回流式思考内容
+- **验证**：358 项自动化测试全部通过；维护者确认 0.5.3 VSIX 实测通过，未提供逐区域、逐模型的完整测试矩阵
+- 目录规模：194 → **199 个模型**；扩展与锁文件版本统一为 **0.5.3**
 
 ### 0.5.2 — 2026-11-24
 

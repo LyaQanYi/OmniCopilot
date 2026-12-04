@@ -413,19 +413,11 @@ export class OpenAICompatibleClient {
 
 			case "minimax":
 			case "minimax-intl":
-				// MiniMax takes thinking: {type: "adaptive" | "disabled"}.
-				// M3 can genuinely disable thinking; M2.x models accept
-				// "disabled" but keep thinking on regardless, so they are
-				// marked thinkingLocked upstream and the param is only
-				// sent for M3. M3.1 is always-on (enforced upstream) and
-				// adds a native reasoning_effort domain low|medium|high|
-				// xhigh|max (models.dev). Thinking output arrives as
-				// interleaved <think> tags inside content.
-				const isM31 = model === "MiniMax-M3.1-Flash" || model === "MiniMax-M3.1-Flash-Preview";
-				if (model === "MiniMax-M3" || isM31) {
+				const supportsMiniMaxEffort = model === "MiniMax-M4" || model === "MiniMax-M3.1-Flash";
+				if (model === "MiniMax-M3" || supportsMiniMaxEffort) {
 					body.thinking = { type: thinking ? "adaptive" : "disabled" };
 				}
-				if (isM31 && thinking && effort) {
+				if (supportsMiniMaxEffort && thinking && effort) {
 					body.reasoning_effort = effort;
 				}
 				break;
@@ -470,16 +462,8 @@ export class OpenAICompatibleClient {
 
 			case "stepfun-step-plan":
 			case "stepfun-step-plan-cn":
-				// Step Plan exposes a native reasoning_effort domain
-				// (low|medium|high); step-3.5-flash only documents
-				// low|high, so its menu omits Medium.
-				// models.dev lists no toggle for the Step line-up, so
-				// "None" is not guaranteed to be honored server-side —
-				// disable explicitly (the MiMo-style thinking object)
-				// when the user opts out.
-				if (!thinking) {
-					body.thinking = { type: "disabled" };
-				} else if (effort) {
+				body.reasoning_format = "deepseek-style";
+				if (thinking && effort) {
 					body.reasoning_effort = effort;
 				}
 				break;

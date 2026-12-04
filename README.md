@@ -18,16 +18,16 @@ A VS Code extension that lets you use models from multiple LLM platforms in GitH
 | Alibaba Token Plan | `qwen` | auto, qwen4-max, qwen3.8-max, qwen3.8-flash, qwen3.7-max, qwen3.7-plus, qwen3.6-flash, glm-5.3, glm-5.2, deepseek-v4-pro(-0813), deepseek-v4-flash-0731, deepseek-v4.1-flash(-1017) |
 | Alibaba Coding Plan (China) | `alibaba-coding-plan-cn` | qwen3.7-plus, qwen3.6-plus, qwen3-coder-plus, qwen3-coder-next, qwen3-max, glm-5, kimi-k2.5, MiniMax-M2.5 |
 | Alibaba Coding Plan | `alibaba-coding-plan` | the same 8-model set (international endpoint) |
-| MiniMax Token Plan CN | `minimax` | MiniMax-M3.1-Flash, MiniMax-M3.1-Flash-Preview, MiniMax-M3 |
-| MiniMax International | `minimax-intl` | MiniMax-M3.1-Flash, MiniMax-M3.1-Flash-Preview, MiniMax-M3 |
+| MiniMax Token Plan CN | `minimax` | MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3 |
+| MiniMax International | `minimax-intl` | MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3 |
 | Volcengine Coding Plan CN | `volcengine` | doubao-seed-2.1-pro, doubao-seed-2.1-turbo, doubao-seed-2.1-lite, doubao-seed-2.0-mini, doubao-seed-2.0-lite, doubao-seed-evolving, minimax-m3, kimi-k2.7-code, kimi-k2.8-preview, kimi-k3, glm-5.3, glm-5.3-flash, deepseek-v4-flash, deepseek-v4-pro, deepseek-v4.1-flash |
 | Volcengine Agent Plan CN | `volcengine-agent-plan` | the same base 13-model set (kimi-k3 requires Medium+ plans) |
 | Volcengine Ark (Pay-as-you-go) | `volcengine-ark` | dated snapshot IDs: doubao-seed-2-1-pro/turbo, 2-0-pro/mini/lite/code, seed-evolving, glm-5-2, glm-5-3-flash, deepseek-v4 ga snapshots |
 | Tencent Hunyuan Coding Plan | `tencent-coding-plan` | hunyuan-2.0-thinking, hunyuan-2.0-instruct, hunyuan-t1, hunyuan-turbos, tc-code-latest, glm-5, kimi-k2.5, minimax-m2.5 |
 | Tencent Hunyuan Token Plan | `tencent-token-plan` | hy4-preview, hy3 |
 | Tencent TokenHub | `tencent-tokenhub` | hy4-preview, hy3 |
-| StepFun Step Plan | `stepfun-step-plan-cn` | step-5-preview, step-3.7-flash, step-3.5-flash |
-| StepFun Step Plan (Global) | `stepfun-step-plan` | step-5-preview, step-3.7-flash, step-3.5-flash |
+| StepFun Step Plan | `stepfun-step-plan-cn` | step-5, step-5-preview, step-3.7-flash, step-3.5-flash, step-3.5-flash-2603, step-router-v1 |
+| StepFun Step Plan (Global) | `stepfun-step-plan` | step-5, step-5-preview, step-3.7-flash, step-3.5-flash, step-3.5-flash-2603 |
 | SCNet Token Plan (China Telecom) | `scnet-token-plan` | DeepSeek-V4.1-Flash, DeepSeek-V4-Pro, DeepSeek-V4-Flash, GLM-5.3(-Flash), GLM-5.2, Kimi-K3, Kimi-K2.7-Code, MiniMax-M3, Qwen3.8-Max, Qwen3.8-Flash |
 | SiliconFlow CN | `siliconflow-cn` | zai-org/GLM-5.2, Pro/Kimi-K2.6, DeepSeek-V4-Pro/Flash, Qwen3.5-397B-A17B, Step-3.5-Flash |
 | SiliconFlow | `siliconflow` | zai-org/GLM-5.3(-Flash), GLM-5.2, Kimi-K3, Kimi-K2.7-Code, DeepSeek-V4-Pro/Flash, Qwen3.8-2.4T-A95B, MiniMax-M3, LongCat-2.0, Hy3, gpt-oss-120b |
@@ -47,7 +47,9 @@ A VS Code extension that lets you use models from multiple LLM platforms in GitH
 > [!NOTE]
 > The 23 providers added in 0.5.0 (SiliconFlow ×2, Tencent Hunyuan ×3, StepFun ×2, SCNet, Alibaba Coding Plan ×2, MiniMax International, Moonshot international, Kimi kimi.ai, MiMo SGP/AMS/pay-as-you-go, Umans, LongCat, SenseNova, KUAE, Zhipu/Z.AI/Ark pay-as-you-go) source their model line-ups, context/output limits and thinking domains from [models.dev](https://models.dev) (community-maintained catalog, data as of 2026-10-01). 13 of them are live-tested (see Tested & Working above); the remaining 10 — **Tencent Hunyuan Coding/Token Plan/TokenHub, StepFun Step Plan (both regions), SCNet, Umans, LongCat, KUAE, Volcengine Ark pay-as-you-go** — are models.dev-sourced and follow the same OpenAI-compatible contract, but endpoints and key regimes follow each vendor's official docs and 4xx/parameter errors are worth an issue.
 
-> **MiniMax upgrade:** `MiniMax-M2.7`, `MiniMax-M2.7-highspeed`, and `MiniMax-M2.5` have been removed from the `minimax` and `minimax-intl` pickers. If you previously selected one, select `MiniMax-M3.1-Flash` in Copilot Chat after upgrading; saved selections are not automatically migrated. The Preview entry remains a compatibility alias. Third-party hosted M2.5 entries are unaffected.
+> **MiniMax update (2026-12-04):** both regions now offer `MiniMax-M4` (1M context, 262,144 output tokens) alongside M3.1 Flash and M3 (524,288 output tokens). The CN endpoint follows the [official OpenAI API documentation](https://platform.minimax.cn/docs/api-reference/text-openai-api.md): `https://api.minimax.cn/v1`. `MiniMax-M3.1-Flash-Preview` is no longer in the [official model list](https://platform.minimax.io/docs/faq/models) and has been removed from the picker; this does not assert that its old API ID is rejected. Reselect M4 or M3.1 Flash if you previously selected Preview or the already-removed M2.x models; saved selections are not automatically migrated. Third-party hosted models are unchanged.
+
+> **StepFun update (2026-12-04):** model lists follow the [CN Step Plan docs](https://platform.stepfun.com/docs/zh/step-plan/overview.md) and [international Step Plan docs](https://platform.stepfun.ai/docs/en/step-plan/overview). Both regions add Step 5 (1M context, 65,536 output tokens) and Step 3.5 Flash 2603. `step-router-v1` is listed only for CN: text-only, a conservative 256,000-token context cap based on the smaller routing target, and 65,536 output tokens. Step models expose only documented effort levels, not an unsupported None switch; reasoning is requested as `reasoning_content`. All 358 automated tests pass, and the maintainer confirmed the 0.5.3 VSIX passed live testing; this does not certify every regional endpoint or model combination.
 
 ## Tested & Working
 
@@ -92,31 +94,31 @@ The following providers have been tested and confirmed working:
 - [ ] Test GLM Coding Plan, Z.AI international (`glm-coding-plan`)
 - [ ] Test the untested models.dev-sourced providers: Tencent Hunyuan Coding/Token Plan/TokenHub, StepFun Step Plan (both regions), SCNet, Umans, LongCat, KUAE, Volcengine Ark pay-as-you-go
 - [ ] Sink vendor-specific serialization knobs into `VendorConfig` flags (`outputLimitField`, `acceptsReasoningContent`, `kimiHeaders`, `mimoReasoningContract`, `maxCompletionTokens`, `toolStream`), replacing the vendor-ID OR chains currently spread across api.ts / provider.ts / extension.ts (review #24, deferred from 0.5.0)
-- [ ] Turn the ad-hoc serialization checks into automated tests (`node --test`): MiMo tool-call history backfill (thinking On/None, including history where VS Code dropped the thinking part), THINKING_BUDGET mappings, per-model effort clamping, and the 194-model menu catalog assertion
+- [ ] Turn the ad-hoc serialization checks into automated tests (`node --test`): MiMo tool-call history backfill (thinking On/None, including history where VS Code dropped the thinking part), THINKING_BUDGET mappings, per-model effort clamping, and the 199-model menu catalog assertion
 - [ ] Verify thinking effort levels (DeepSeek None/High/Max; others None/Low/Medium/High or None/On) actually take effect across providers
 - [ ] Decide whether 0.5.0 ships via the marketplace pre-release channel (11 providers still untested)
 - [ ] To be continued…
 
 ## Features
 
-- **Multiple Providers**: 30+ platforms/endpoints, 194 models in total
+- **Multiple Providers**: 30+ platforms/endpoints, 199 models in total
 - **Per-Model Thinking Effort**: Hover any thinking-capable model in the Copilot picker to pick the effort level for the next turn — no need to flip a global switch
   - **DeepSeek V4** menu: None / Low / High / Max (matches the V4 API's reasoning_effort domain; thinking is on by default, None disables it explicitly)
   - **Kimi K3** (Code Plan `k3` / `k3-256k`, Open Platform & international `kimi-k3`, Volcengine-hosted `kimi-k3`): Low / High / Max — no None option, thinking is always on; effort maps to reasoning_effort
   - **Kimi for Coding** (Code Plan `kimi-for-coding`, currently K2.8 Preview): None / Low / High / Max — None sends an explicit thinking disable
   - **GLM-5.4 / GLM-5.3 family** menu: Low / High / Max — thinking always on (covers GLM-5.4 on both Coding Plans, GLM-5.3-Highspeed / FlashX, and the GLM-5.3 hosting on SiliconFlow, SCNet, Umans, SenseNova; the Coding endpoint auto-routes legacy GLM IDs like glm-5.1 / glm-4.7 to the 5.3 line)
   - **GLM-5.2 family** menu: High / Max — always-on thinking with a native high|max domain (Z.AI Coding Plan, Zhipu/Z.AI pay-as-you-go, SiliconFlow hosting)
-  - **MiniMax M3.1** menu: Low / Medium / High / XHigh / Max — always-on thinking over the full native reasoning_effort domain
+  - **MiniMax M4 / M3.1 Flash and Step 5**: Low / Medium / High / XHigh / Max — no None option; the extension defaults to High (MiniMax's API default is Max)
   - **SiliconFlow-hosted Kimi/DeepSeek/Qwen/MiniMax/LongCat/Hy3/gpt-oss**: None / Low / High / Max — mapped to enable_thinking + thinking_budget (128–32768)
   - **SCNet / SenseNova-hosted DeepSeek V4 Pro**: None / High / Max (native high|max; low/medium clamp to high)
   - **Qwen4 Max** (`qwen`): None / Low / High / XHigh (default High) — hybrid `enable_thinking` toggle plus native `reasoning_effort`
-  - 4-level menu (None / Low / Medium / High) for Qwen reasoning models, StepFun Step 5 Preview / Step 3.7 Flash, Ark/Volcengine doubao models, Ark-hosted GLM-5.2, and the Umans/SenseNova effort-capable entries
-  - **StepFun Step 3.5 Flash**: None / Low / High — its native domain has no medium tier
+  - 4-level menu (None / Low / Medium / High) for Qwen reasoning models, Ark/Volcengine doubao models, Ark-hosted GLM-5.2, and the Umans/SenseNova effort-capable entries
+  - **StepFun Step 5 Preview / Step 3.7 Flash / Step Router V1**: Low / Medium / High; **Step 3.5 Flash / 2603**: Low / High — only documented effort levels, no thinking-off switch
   - 2-level menu (None / On) for models that only expose a thinking on/off knob (Kimi K2.6, MiniMax-M3, pre-5.3 GLM, GLM-5V-Turbo / 5-Turbo / 4.7, Tencent hy3/hy4 and hosted entries, Alibaba Coding Plan reasoning models, the whole MiMo v2.6 line) — MiniMax-M3's and MiMo's None genuinely disables thinking
   - Thinking-locked models expose no menu at all: the K2.7 Code high-speed variants (`kimi-for-coding-highspeed`, `kimi-k2.7-code`(-highspeed)), MiniMax M2.x, and some SiliconFlow CN snapshots — their "None" would silently reroute the model or keep thinking on anyway
 - **Thinking UI**: Models with reasoning capabilities show collapsible thinking sections via `LanguageModelThinkingPart`
 - **Context Gauge**: Streams `stream_options: { include_usage: true }` and reports the real token usage back to Copilot Chat, so the context-window indicator shows actual usage instead of 0; falls back to CJK-aware token estimation (Chinese ≈ 1 token/char) before the first real usage arrives
-- **Vision Support**: Every model flagged image-capable in the catalog (deepseek-flash, the GLM-5.4/5.3-Flash/FlashX/4.6V/5V-Turbo line, Kimi K2.5+/K3, MiniMax-M3/M3.1, the Qwen vision models, all doubao models, the MiMo v2.6 line, step-5/3.7, the Umans line-up, SenseNova 6.8, …) can read images attached in Copilot Chat
+- **Vision Support**: Every model flagged image-capable in the catalog (deepseek-flash, the GLM-5.4/5.3-Flash/FlashX/4.6V/5V-Turbo line, Kimi K2.5+/K3, MiniMax-M4/M3.1/M3, the Qwen vision models, all doubao models, the MiMo v2.6 line, step-5/3.7, the Umans line-up, SenseNova 6.8, …) can read images attached in Copilot Chat
 - **Tool Calling**: Function calling support for compatible models
 
 ## Usage
@@ -226,6 +228,20 @@ Contributions are welcome! Here's how you can help:
 ## Changelog
 
 > Full release history lives on the [Releases](https://github.com/LyaQanYi/OmniCopilot/releases) page.
+
+### Unreleased
+
+- **MiniMax M4 / M3.1 Flash tool history**: preserve returned `reasoning_content` across tool-call continuations on both MiniMax providers, without fabricating missing reasoning; treat literal `<think>` tags in answer text as text. MiniMax M3 retains its existing inline-thinking behavior.
+- **Validation**: all 372 automated tests pass, including complete streamed tool-call round trips. This fix is not included in the already-published `v0.5.3` tag or VSIX; those remain unchanged.
+
+### 0.5.3 — 2026-12-04
+
+- **MiniMax M4** on both MiniMax vendors — 1M context, 262,144-token output, vision input, and five always-on thinking effort levels (`low/medium/high/xhigh/max`, extension default `high`)
+- **MiniMax catalog and endpoint** aligned with official docs: CN API moves to `api.minimax.cn/v1`; M3 and M3.1 Flash remain available; the unlisted M3.1 Flash Preview entry is removed from the picker; international M3 limits are corrected to 1M context / 524,288 output tokens
+- **StepFun Step Plan** adds **Step 5** (1M context, 65,536 output tokens, vision input, five effort levels) and **Step 3.5 Flash 2603** in both regions, plus text-only **Step Router V1** in CN (conservative 256K context, 65,536 output tokens)
+- **StepFun reasoning** uses only documented effort levels without a None option and explicitly requests `reasoning_content` for streaming thinking output
+- **Validation**: all 358 automated tests pass; the maintainer confirmed the 0.5.3 VSIX passed live testing, without an exhaustive per-region/model test matrix
+- Catalog: 194 → **199 models**; package and lockfile versions synchronized to **0.5.3**
 
 ### 0.5.2 — 2026-11-24
 

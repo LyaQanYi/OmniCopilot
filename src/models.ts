@@ -684,9 +684,23 @@ const QWEN_MODELS: ModelInfo[] = [
 
 // ─── MiniMax ─────────────────────────────────────────────────────────────────
 
-const MINIMAX_BASE_URL = "https://api.minimaxi.com/v1";
+const MINIMAX_BASE_URL = "https://api.minimax.cn/v1";
 
 const MINIMAX_MODELS: ModelInfo[] = [
+	{
+		id: "MiniMax-M4",
+		name: "MiniMax M4",
+		family: "minimax",
+		version: "m4",
+		tooltip: "MiniMax M4 — multimodal flagship, 1M context, 256K output, always-on thinking with effort low to max (API default max; extension default high), vision support",
+		maxInputTokens: 1000000,
+		maxOutputTokens: 262144,
+		baseUrl: MINIMAX_BASE_URL,
+		thinking: true,
+		thinkingEffortSupport: true,
+		effortMenu: "low-medium-high-xhigh-max",
+		capabilities: { imageInput: true, toolCalling: true },
+	},
 	{
 		id: "MiniMax-M3.1-Flash",
 		name: "MiniMax M3.1 Flash",
@@ -696,21 +710,6 @@ const MINIMAX_MODELS: ModelInfo[] = [
 			"MiniMax M3.1 Flash — frontier multimodal coding model, 1M context, tunable thinking depth (low to max, default max), vision support",
 		maxInputTokens: 1000000,
 		maxOutputTokens: 524288,
-		baseUrl: MINIMAX_BASE_URL,
-		thinking: true,
-		thinkingEffortSupport: true,
-		effortMenu: "low-medium-high-xhigh-max",
-		capabilities: { imageInput: true, toolCalling: true },
-	},
-	{
-		id: "MiniMax-M3.1-Flash-Preview",
-		name: "MiniMax M3.1 Flash Preview",
-		family: "minimax",
-		version: "m3.1-flash",
-		tooltip:
-			"MiniMax M3.1 Flash Preview — retired alias kept as a compatibility entry; requests are served by MiniMax-M3.1-Flash",
-		maxInputTokens: 1000000,
-		maxOutputTokens: 512000,
 		baseUrl: MINIMAX_BASE_URL,
 		thinking: true,
 		thinkingEffortSupport: true,
@@ -1706,6 +1705,20 @@ const MINIMAX_INTL_BASE_URL = "https://api.minimax.io/v1";
 
 const MINIMAX_INTL_MODELS: ModelInfo[] = [
 	{
+		id: "MiniMax-M4",
+		name: "MiniMax M4",
+		family: "minimax",
+		version: "m4",
+		tooltip: "MiniMax M4 — multimodal flagship, 1M context, 256K output, always-on thinking with effort low to max (API default max; extension default high), vision support",
+		maxInputTokens: 1000000,
+		maxOutputTokens: 262144,
+		baseUrl: MINIMAX_INTL_BASE_URL,
+		thinking: true,
+		thinkingEffortSupport: true,
+		effortMenu: "low-medium-high-xhigh-max",
+		capabilities: { imageInput: true, toolCalling: true },
+	},
+	{
 		id: "MiniMax-M3.1-Flash",
 		name: "MiniMax M3.1 Flash",
 		family: "minimax",
@@ -1721,29 +1734,14 @@ const MINIMAX_INTL_MODELS: ModelInfo[] = [
 		capabilities: { imageInput: true, toolCalling: true },
 	},
 	{
-		id: "MiniMax-M3.1-Flash-Preview",
-		name: "MiniMax M3.1 Flash Preview",
-		family: "minimax",
-		version: "m3.1-flash",
-		tooltip:
-			"MiniMax M3.1 Flash Preview — retired alias kept as a compatibility entry; requests are served by MiniMax-M3.1-Flash",
-		maxInputTokens: 1000000,
-		maxOutputTokens: 512000,
-		baseUrl: MINIMAX_INTL_BASE_URL,
-		thinking: true,
-		thinkingEffortSupport: true,
-		effortMenu: "low-medium-high-xhigh-max",
-		capabilities: { imageInput: true, toolCalling: true },
-	},
-	{
 		id: "MiniMax-M3",
 		name: "MiniMax-M3",
 		family: "minimax",
 		version: "m3",
 		tooltip:
 			"MiniMax-M3 — MiniMax multimodal coding model for long-context reasoning and agent tasks, vision support",
-		maxInputTokens: 1048576,
-		maxOutputTokens: 512000,
+		maxInputTokens: 1000000,
+		maxOutputTokens: 524288,
 		baseUrl: MINIMAX_INTL_BASE_URL,
 		thinking: true,
 		thinkingEffortSupport: false,
@@ -2187,6 +2185,20 @@ const STEPFUN_STEP_PLAN_BASE_URL = "https://api.stepfun.ai/step_plan/v1";
 
 const STEPFUN_STEP_PLAN_MODELS: ModelInfo[] = [
 	{
+		id: "step-5",
+		name: "Step 5",
+		family: "step",
+		version: "5",
+		tooltip: "Step 5 — agentic flagship, 1M context, 64K output, five reasoning effort levels (extension default high), vision support",
+		maxInputTokens: 1000000,
+		maxOutputTokens: 65536,
+		baseUrl: STEPFUN_STEP_PLAN_BASE_URL,
+		thinking: true,
+		thinkingEffortSupport: true,
+		effortMenu: "low-medium-high-xhigh-max",
+		capabilities: { imageInput: true, toolCalling: true },
+	},
+	{
 		id: "step-5-preview",
 		name: "Step 5 Preview",
 		family: "step",
@@ -2198,9 +2210,7 @@ const STEPFUN_STEP_PLAN_MODELS: ModelInfo[] = [
 		baseUrl: STEPFUN_STEP_PLAN_BASE_URL,
 		thinking: true,
 		thinkingEffortSupport: true,
-		// models.dev: effort domain is low|medium|high (no none, no max).
-		// None is still offered via the stepfun branch's explicit disable.
-		effortMenu: "four-level",
+		effortMenu: "low-medium-high",
 		capabilities: { imageInput: true, toolCalling: true },
 	},
 	{
@@ -2215,9 +2225,7 @@ const STEPFUN_STEP_PLAN_MODELS: ModelInfo[] = [
 		baseUrl: STEPFUN_STEP_PLAN_BASE_URL,
 		thinking: true,
 		thinkingEffortSupport: true,
-		// models.dev: effort domain is low|medium|high (no none, no max).
-		// None is still offered via the stepfun branch's explicit disable.
-		effortMenu: "four-level",
+		effortMenu: "low-medium-high",
 		capabilities: { imageInput: true, toolCalling: true },
 	},
 	{
@@ -2225,13 +2233,27 @@ const STEPFUN_STEP_PLAN_MODELS: ModelInfo[] = [
 		name: "Step 3.5 Flash",
 		family: "step",
 		version: "3.5-flash",
-		tooltip: "Step 3.5 Flash — StepFun flash lane for quick multimodal reasoning and coding assistance",
+		tooltip: "Step 3.5 Flash — fast text reasoning and tool calling for coding agents, 256K context",
 		maxInputTokens: 256000,
 		maxOutputTokens: 256000,
 		baseUrl: STEPFUN_STEP_PLAN_BASE_URL,
 		thinking: true,
 		thinkingEffortSupport: true,
-		effortMenu: "none-low-high",
+		effortMenu: "low-high",
+		capabilities: { imageInput: false, toolCalling: true },
+	},
+	{
+		id: "step-3.5-flash-2603",
+		name: "Step 3.5 Flash 2603",
+		family: "step",
+		version: "3.5-flash-2603",
+		tooltip: "Step 3.5 Flash 2603 — token-efficient text model for coding agents, 256K context, reasoning effort low/high",
+		maxInputTokens: 256000,
+		maxOutputTokens: 256000,
+		baseUrl: STEPFUN_STEP_PLAN_BASE_URL,
+		thinking: true,
+		thinkingEffortSupport: true,
+		effortMenu: "low-high",
 		capabilities: { imageInput: false, toolCalling: true },
 	},
 ];
@@ -2242,6 +2264,20 @@ const STEPFUN_STEP_PLAN_CN_BASE_URL = "https://api.stepfun.com/step_plan/v1";
 
 const STEPFUN_STEP_PLAN_CN_MODELS: ModelInfo[] = [
 	{
+		id: "step-5",
+		name: "Step 5",
+		family: "step",
+		version: "5",
+		tooltip: "Step 5 — agentic flagship, 1M context, 64K output, five reasoning effort levels (extension default high), vision support",
+		maxInputTokens: 1000000,
+		maxOutputTokens: 65536,
+		baseUrl: STEPFUN_STEP_PLAN_CN_BASE_URL,
+		thinking: true,
+		thinkingEffortSupport: true,
+		effortMenu: "low-medium-high-xhigh-max",
+		capabilities: { imageInput: true, toolCalling: true },
+	},
+	{
 		id: "step-5-preview",
 		name: "Step 5 Preview",
 		family: "step",
@@ -2253,9 +2289,7 @@ const STEPFUN_STEP_PLAN_CN_MODELS: ModelInfo[] = [
 		baseUrl: STEPFUN_STEP_PLAN_CN_BASE_URL,
 		thinking: true,
 		thinkingEffortSupport: true,
-		// models.dev: effort domain is low|medium|high (no none, no max).
-		// None is still offered via the stepfun branch's explicit disable.
-		effortMenu: "four-level",
+		effortMenu: "low-medium-high",
 		capabilities: { imageInput: true, toolCalling: true },
 	},
 	{
@@ -2270,9 +2304,7 @@ const STEPFUN_STEP_PLAN_CN_MODELS: ModelInfo[] = [
 		baseUrl: STEPFUN_STEP_PLAN_CN_BASE_URL,
 		thinking: true,
 		thinkingEffortSupport: true,
-		// models.dev: effort domain is low|medium|high (no none, no max).
-		// None is still offered via the stepfun branch's explicit disable.
-		effortMenu: "four-level",
+		effortMenu: "low-medium-high",
 		capabilities: { imageInput: true, toolCalling: true },
 	},
 	{
@@ -2280,13 +2312,42 @@ const STEPFUN_STEP_PLAN_CN_MODELS: ModelInfo[] = [
 		name: "Step 3.5 Flash",
 		family: "step",
 		version: "3.5-flash",
-		tooltip: "Step 3.5 Flash — StepFun flash lane for quick multimodal reasoning and coding assistance",
+		tooltip: "Step 3.5 Flash — fast text reasoning and tool calling for coding agents, 256K context",
 		maxInputTokens: 256000,
 		maxOutputTokens: 256000,
 		baseUrl: STEPFUN_STEP_PLAN_CN_BASE_URL,
 		thinking: true,
 		thinkingEffortSupport: true,
-		effortMenu: "none-low-high",
+		effortMenu: "low-high",
+		capabilities: { imageInput: false, toolCalling: true },
+	},
+	{
+		id: "step-3.5-flash-2603",
+		name: "Step 3.5 Flash 2603",
+		family: "step",
+		version: "3.5-flash-2603",
+		tooltip: "Step 3.5 Flash 2603 — token-efficient text model for coding agents, 256K context, reasoning effort low/high",
+		maxInputTokens: 256000,
+		maxOutputTokens: 256000,
+		baseUrl: STEPFUN_STEP_PLAN_CN_BASE_URL,
+		thinking: true,
+		thinkingEffortSupport: true,
+		effortMenu: "low-high",
+		capabilities: { imageInput: false, toolCalling: true },
+	},
+	{
+		id: "step-router-v1",
+		name: "Step Router V1",
+		family: "step",
+		version: "router-v1",
+		tooltip: "Step Router V1 — text-only routing between Step 5 Preview and Step 3.7 Flash, conservative 256K context, 64K output",
+		// The router has no published context cap; use the smaller engine's window.
+		maxInputTokens: 256000,
+		maxOutputTokens: 65536,
+		baseUrl: STEPFUN_STEP_PLAN_CN_BASE_URL,
+		thinking: true,
+		thinkingEffortSupport: true,
+		effortMenu: "low-medium-high",
 		capabilities: { imageInput: false, toolCalling: true },
 	},
 ];
