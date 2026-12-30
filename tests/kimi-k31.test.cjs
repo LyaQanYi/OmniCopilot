@@ -103,15 +103,64 @@ for (const [vendorId, modelId, codePlan] of vendors) {
 		assert.equal(body.max_completion_tokens, 4096);
 		assert.equal("max_tokens" in body, false);
 	});
-	test(`${vendorId}: older toggle models still allow None`, async (t) => {
-		const { body } = await captureRequest(t, vendorId, codePlan ? "kimi-for-coding" : "kimi-k2.6", {
-			modelConfiguration: { reasoningEffort: "none" }, modelOptions: { maxTokens: 4096 },
-		});
-		assert.deepEqual(body.thinking, { type: "disabled" });
-		assert.equal("reasoning_effort" in body, false);
-		assert.equal(body.max_tokens, 4096);
-		assert.equal("max_completion_tokens" in body, false);
+	test(`${vendorId}: legacy K2 toggle models removed; remaining lineup per plan`, () => {
+		const vendor = getVendorConfig(vendorId);
+		const ids = vendor.models.map((entry) => entry.id);
+		assert.equal(new Set(ids).size, ids.length);
+		for (const removed of ["kimi-k2.7-code", "kimi-k2.7-code-highspeed", "kimi-k2.6"]) {
+			assert.equal(ids.includes(removed), false, `${vendorId}/${removed} should be removed`);
+		}
+		if (codePlan) {
+			assert.deepEqual(ids, [
+				"k3.1-pro", "k3.1-pro-highspeed", "k3.2-flash", "k3", "k3-256k",
+				"kimi-for-coding", "kimi-for-coding-highspeed",
+			]);
+		} else {
+			assert.deepEqual(ids, [
+				"kimi-k3.1-pro", "kimi-k3.1-pro-highspeed", "kimi-k3.2-flash", "kimi-k3",
+			]);
+		}
 	});
+	test(`${vendorId}: K3.2 Flash contract`, async (t) => {
+		const flashId = codePlan ? "k3.2-flash" : "kimi-k3.2-flash";
+		const expectedEfforts = codePlan
+			? ["low", "high", "max"]
+			: ["low", "medium", "high", "xhigh", "max"];
+		{
+			const { model, body } = await captureRequest(t, vendorId, flashId, { modelOptions: { maxTokens: 4096 } });
+			const menu = model.configurationSchema.properties.reasoningEffort;
+			assert.deepEqual(menu.enum, expectedEfforts);
+			assert.equal(menu.default, "high");
+			assert.equal(model.maxInputTokens, 1048576);
+			assert.equal(model.maxOutputTokens, codePlan ? 131072 : 1048576);
+			assert.equal(body.reasoning_effort, "high");
+			assert.equal(body.max_completion_tokens, 4096);
+			assert.equal("max_tokens" in body, false);
+			assert.deepEqual(body.thinking, codePlan ? { type: "enabled" } : undefined);
+		}
+		for (const effort of [...expectedEfforts, "none", "medium"]) {
+			const { body } = await captureRequest(t, vendorId, flashId, {
+				modelConfiguration: { reasoningEffort: effort }, modelOptions: { maxTokens: 4096 },
+			});
+			const expected = effort === "none"
+				? undefined
+				: expectedEfforts.includes(effort) ? effort : "high";
+			assert.equal(body.reasoning_effort, expected);
+			assert.equal(body.max_completion_tokens, 4096);
+			assert.deepEqual(body.thinking, codePlan ? { type: "enabled" } : undefined);
+		}
+	});
+	if (codePlan) {
+		test(`${vendorId}: kimi-for-coding still allows None`, async (t) => {
+			const { body } = await captureRequest(t, vendorId, "kimi-for-coding", {
+				modelConfiguration: { reasoningEffort: "none" }, modelOptions: { maxTokens: 4096 },
+			});
+			assert.deepEqual(body.thinking, { type: "disabled" });
+			assert.equal("reasoning_effort" in body, false);
+			assert.equal(body.max_tokens, 4096);
+			assert.equal("max_completion_tokens" in body, false);
+		});
+	}
 }
 
 test("third-party Kimi hosts keep max_tokens", async (t) => {

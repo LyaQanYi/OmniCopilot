@@ -24,10 +24,6 @@ const sharedModels = [
 		efforts: ["low", "medium", "high", "xhigh", "max"], defaultEffort: "high",
 	},
 	{
-		id: "step-5-preview", maxInputTokens: 1000000, maxOutputTokens: 65536, imageInput: true,
-		efforts: ["low", "medium", "high"], defaultEffort: "medium",
-	},
-	{
 		id: "step-3.7-flash", maxInputTokens: 256000, maxOutputTokens: 256000, imageInput: true,
 		efforts: ["low", "medium", "high"], defaultEffort: "medium",
 	},
@@ -39,6 +35,10 @@ const sharedModels = [
 		id: "step-3.5-flash-2603", maxInputTokens: 256000, maxOutputTokens: 256000, imageInput: false,
 		efforts: ["low", "high"], defaultEffort: "high",
 	},
+	{
+		id: "deepseek-v4.1-flash", maxInputTokens: 1000000, maxOutputTokens: 384000, imageInput: true,
+		efforts: ["none", "low", "high", "max"], defaultEffort: "high", toggleable: true,
+	},
 ];
 const vendors = [
 	{
@@ -49,13 +49,7 @@ const vendors = [
 	{
 		id: "stepfun-step-plan-cn",
 		baseUrl: "https://api.stepfun.com/step_plan/v1",
-		models: [
-			...sharedModels,
-			{
-				id: "step-router-v1", maxInputTokens: 256000, maxOutputTokens: 65536, imageInput: false,
-				efforts: ["low", "medium", "high"], defaultEffort: "medium",
-			},
-		],
+		models: [...sharedModels],
 	},
 ];
 const token = {
@@ -146,25 +140,42 @@ for (const expectedVendor of vendors) {
 			const { model, body } = await captureRequest(t, expectedVendor, modelId, {});
 			const menu = model.configurationSchema.properties.reasoningEffort;
 			assert.deepEqual(menu.enum, expected.efforts);
-			assert.equal(menu.enum.includes("none"), false);
-			assert.equal(menu.enumItemLabels.includes("None"), false);
+			assert.equal(menu.enum.includes("none"), expected.toggleable === true);
+			assert.equal(menu.enumItemLabels.includes("None"), expected.toggleable === true);
 			assert.equal(menu.default, expected.defaultEffort);
 			assert.equal(body.reasoning_effort, expected.defaultEffort);
 		});
 
 		for (const legacy of [false, true]) {
 			const source = legacy ? "legacy" : "picker";
-			for (const effort of expected.efforts) {
-				test(`${vendorId}/${modelId}: ${source} effort ${effort}`, async (t) => {
-					const { body } = await captureRequest(t, expectedVendor, modelId, effortOptions(legacy, effort));
-					assert.equal(body.reasoning_effort, effort);
+			if (expected.toggleable) {
+				for (const effort of ["low", "high", "max"]) {
+					test(`${vendorId}/${modelId}: ${source} effort ${effort}`, async (t) => {
+						const { body } = await captureRequest(t, expectedVendor, modelId, effortOptions(legacy, effort));
+						assert.equal(body.reasoning_effort, effort);
+					});
+				}
+				test(`${vendorId}/${modelId}: ${source} none disables thinking via reasoning_effort`, async (t) => {
+					const { body } = await captureRequest(t, expectedVendor, modelId, effortOptions(legacy, "none"));
+					assert.equal(body.reasoning_effort, "none");
 				});
-			}
-			for (const effort of ["none", "on"]) {
-				test(`${vendorId}/${modelId}: ${source} ${effort} sends neither a disable nor an effort`, async (t) => {
-					const { body } = await captureRequest(t, expectedVendor, modelId, effortOptions(legacy, effort));
-					assert.equal("reasoning_effort" in body, false);
+				test(`${vendorId}/${modelId}: ${source} on falls back to default high effort`, async (t) => {
+					const { body } = await captureRequest(t, expectedVendor, modelId, effortOptions(legacy, "on"));
+					assert.equal(body.reasoning_effort, "high");
 				});
+			} else {
+				for (const effort of expected.efforts) {
+					test(`${vendorId}/${modelId}: ${source} effort ${effort}`, async (t) => {
+						const { body } = await captureRequest(t, expectedVendor, modelId, effortOptions(legacy, effort));
+						assert.equal(body.reasoning_effort, effort);
+					});
+				}
+				for (const effort of ["none", "on"]) {
+					test(`${vendorId}/${modelId}: ${source} ${effort} sends neither a disable nor an effort`, async (t) => {
+						const { body } = await captureRequest(t, expectedVendor, modelId, effortOptions(legacy, effort));
+						assert.equal("reasoning_effort" in body, false);
+					});
+				}
 			}
 			const unsupported = ["low", "medium", "high", "xhigh", "max"]
 				.filter((effort) => !expected.efforts.includes(effort));

@@ -344,12 +344,37 @@ export const ALWAYS_EFFORT_FIVE_LEVEL_SCHEMA = {
 	},
 } as const;
 
+// None plus the five-level effort domain (low|medium|high|xhigh|max) for
+// toggleable models such as MiniMax-hosted DeepSeek-Flash.
+export const NONE_LOW_MEDIUM_HIGH_XHIGH_MAX_SCHEMA = {
+	properties: {
+		reasoningEffort: {
+			type: "string",
+			title: "Thinking Effort",
+			enum: ["none", "low", "medium", "high", "xhigh", "max"],
+			enumItemLabels: ["None", "Low", "Medium", "High", "XHigh", "Max"],
+			enumDescriptions: [
+				"Disables thinking",
+				"Fastest responses",
+				"Light reasoning",
+				"Balanced",
+				"Enhanced reasoning",
+				"Deepest reasoning",
+			],
+			default: "high",
+			group: "navigation",
+		},
+	},
+} as const;
+
 // Prevent legacy "none" requests from disabling models without a thinking-off mode.
 export const ALWAYS_THINKING_MODEL_IDS: ReadonlySet<string> = new Set([
 	"k3.1-pro",
 	"k3.1-pro-highspeed",
+	"k3.2-flash",
 	"kimi-k3.1-pro",
 	"kimi-k3.1-pro-highspeed",
+	"kimi-k3.2-flash",
 	"k3",
 	"k3-256k",
 	"kimi-k3",
@@ -360,17 +385,18 @@ export const ALWAYS_THINKING_MODEL_IDS: ReadonlySet<string> = new Set([
 	"glm-5.3-flashx",
 	"zai-org/GLM-5.3",
 	"zai-org/GLM-5.3-Flash",
-	"umans-coder",
-	"umans-glm-5.3-flash",
+	"moonshotai/Kimi-K3.1-Pro",
+	"Kimi-K3.1-Pro",
+	"umans-glm-5.4",
 	"glm-5-3-flash-260828",
+	"kimi-k3-1-pro-261024",
+	"glm-5-4-261123",
 	"MiniMax-M4",
 	"MiniMax-M3.1-Flash",
 	"step-5",
-	"step-5-preview",
 	"step-3.7-flash",
 	"step-3.5-flash",
 	"step-3.5-flash-2603",
-	"step-router-v1",
 ]);
 
 // DeepSeek V4 menu — the one effort-capable family where "None" genuinely
@@ -427,7 +453,8 @@ export type EffortMenu =
 	| "high-max" // always-on GLM-5.2 family (ALWAYS_EFFORT_HIGH_MAX_SCHEMA)
 	| "low-high"
 	| "low-medium-high"
-	| "low-medium-high-xhigh-max";
+	| "low-medium-high-xhigh-max"
+	| "none-low-medium-high-xhigh-max";
 
 export const EFFORT_MENU_SCHEMAS: Record<
 	EffortMenu,
@@ -445,6 +472,7 @@ export const EFFORT_MENU_SCHEMAS: Record<
 	"low-high": ALWAYS_EFFORT_LOW_HIGH_SCHEMA,
 	"low-medium-high": ALWAYS_EFFORT_LOW_MEDIUM_HIGH_SCHEMA,
 	"low-medium-high-xhigh-max": ALWAYS_EFFORT_FIVE_LEVEL_SCHEMA,
+	"none-low-medium-high-xhigh-max": NONE_LOW_MEDIUM_HIGH_XHIGH_MAX_SCHEMA,
 };
 
 // `configurationSchema` is declared on the `chatProvider` proposed API
@@ -469,6 +497,7 @@ export type ModelPickerChatInformation = vscode.LanguageModelChatInformation & {
 		| typeof ALWAYS_EFFORT_LOW_HIGH_SCHEMA
 		| typeof ALWAYS_EFFORT_LOW_MEDIUM_HIGH_SCHEMA
 		| typeof ALWAYS_EFFORT_FIVE_LEVEL_SCHEMA
+		| typeof NONE_LOW_MEDIUM_HIGH_XHIGH_MAX_SCHEMA
 		| typeof THINKING_TOGGLE_SCHEMA;
 };
 

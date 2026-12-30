@@ -9,47 +9,56 @@
 | 提供方 | Vendor ID | 模型 |
 |--------|-----------|------|
 | DeepSeek | `deepseek` | deepseek-flash, deepseek-v4-pro |
-| GLM Coding Plan CN | `glm-coding-plan-cn` | GLM-5.4, GLM-5.3, GLM-5.3-Flash, GLM-5.3-Highspeed, GLM-4.6V |
-| GLM Coding Plan | `glm-coding-plan` | GLM-5.4, GLM-5.3, GLM-5.3-Flash, GLM-5.3-Highspeed, GLM-5.2(-highspeed), GLM-5-Turbo, GLM-4.7 |
-| Kimi Code Plan | `moonshot` | k3.1-pro, k3.1-pro-highspeed, k3, k3-256k, kimi-for-coding, kimi-for-coding-highspeed |
-| Kimi Code Plan (kimi.ai) | `kimi-code-plan-intl` | k3.1-pro, k3.1-pro-highspeed, k3, k3-256k, kimi-for-coding, kimi-for-coding-highspeed |
-| Moonshot (Open Platform) | `moonshot-open` | kimi-k3.1-pro, kimi-k3.1-pro-highspeed, kimi-k3, kimi-k2.7-code, kimi-k2.7-code-highspeed, kimi-k2.6 |
-| Moonshot (国际平台) | `moonshot-intl` | kimi-k3.1-pro, kimi-k3.1-pro-highspeed, kimi-k3, kimi-k2.7-code, kimi-k2.7-code-highspeed, kimi-k2.6 |
-| Alibaba Token Plan | `qwen` | auto、qwen4-max、qwen3.8-max、qwen3.8-flash、qwen3.7-max、qwen3.7-plus、qwen3.6-flash、glm-5.3、glm-5.2、deepseek-v4-pro(-0813)、deepseek-v4-flash-0731、deepseek-v4.1-flash(-1017) |
-| Alibaba Coding Plan（通义编程方案） | `alibaba-coding-plan-cn` | qwen3.7-plus、qwen3.6-plus、qwen3-coder-plus、qwen3-coder-next、qwen3-max、glm-5、kimi-k2.5、MiniMax-M2.5 |
-| Alibaba Coding Plan（国际） | `alibaba-coding-plan` | 同上 8 款模型（国际端点） |
-| MiniMax Token Plan CN | `minimax` | MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3 |
-| MiniMax International | `minimax-intl` | MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3 |
-| 火山引擎编程计划 Coding Plan | `volcengine` | doubao-seed-2.1-pro, doubao-seed-2.1-turbo, doubao-seed-2.1-lite, doubao-seed-2.0-mini, doubao-seed-2.0-lite, doubao-seed-evolving, minimax-m3, kimi-k2.7-code, kimi-k2.8-preview, kimi-k3, glm-5.3, glm-5.3-flash, deepseek-v4-flash, deepseek-v4-pro, deepseek-v4.1-flash |
-| 火山引擎智能体计划 Agent Plan | `volcengine-agent-plan` | 与 Coding Plan 相同的 13 个基础模型（kimi-k3 需 Medium 及以上套餐） |
-| 火山引擎 Ark（按量） | `volcengine-ark` | doubao-seed-2-1-pro/turbo、2-0-pro/mini/lite/code、seed-evolving（带日期快照 ID）、glm-5-2、glm-5-3-flash、deepseek-v4 ga 快照 |
-| 腾讯混元编程计划 | `tencent-coding-plan` | hunyuan-2.0-thinking、hunyuan-2.0-instruct、hunyuan-t1、hunyuan-turbos、tc-code-latest、glm-5、kimi-k2.5、minimax-m2.5 |
-| 腾讯混元 Token Plan | `tencent-token-plan` | hy4-preview、hy3 |
-| 腾讯 TokenHub | `tencent-tokenhub` | hy4-preview、hy3 |
-| 阶跃星辰 Step Plan | `stepfun-step-plan-cn` | step-5、step-5-preview、step-3.7-flash、step-3.5-flash、step-3.5-flash-2603、step-router-v1 |
-| 阶跃星辰 Step Plan（国际） | `stepfun-step-plan` | step-5、step-5-preview、step-3.7-flash、step-3.5-flash、step-3.5-flash-2603 |
-| 中电信 SCNet Token Plan | `scnet-token-plan` | DeepSeek-V4.1-Flash、DeepSeek-V4-Pro、DeepSeek-V4-Flash、GLM-5.3(-Flash)、GLM-5.2、Kimi-K3、Kimi-K2.7-Code、MiniMax-M3、Qwen3.8-Max、Qwen3.8-Flash |
-| 硅基流动 | `siliconflow-cn` | zai-org/GLM-5.2、Pro/Kimi-K2.6、DeepSeek-V4-Pro/Flash、Qwen3.5-397B-A17B、Step-3.5-Flash |
-| 硅基流动（国际） | `siliconflow` | zai-org/GLM-5.3(-Flash)、GLM-5.2、Kimi-K3、Kimi-K2.7-Code、DeepSeek-V4-Pro/Flash、Qwen3.8-2.4T-A95B、MiniMax-M3、LongCat-2.0、Hy3、gpt-oss-120b |
-| 智谱开放平台（按量） | `zhipu` | glm-5.3, glm-5.3-flash, glm-5.3-flashx, glm-5.2, glm-5v-turbo |
-| Z.AI（按量） | `zai` | glm-5.3, glm-5.3-flash, glm-5.3-flashx, glm-5.2, glm-5-turbo, glm-5v-turbo |
-| MiMo Token Plan CN | `mimo-token-plan-cn` | mimo-v2.6-pro, mimo-v2.6-flash |
-| MiMo Token Plan SGP | `mimo-token-plan-sgp` | mimo-v2.6-pro, mimo-v2.6-flash |
-| MiMo Token Plan AMS | `mimo-token-plan-ams` | mimo-v2.6-pro, mimo-v2.6-flash |
+| GLM Coding Plan CN | `glm-coding-plan-cn` | glm-5.4, glm-5.3, glm-5.3-flash |
+| GLM Coding Plan | `glm-coding-plan` | glm-5.4, glm-5.3, glm-5.3-flash |
+| Kimi Code Plan | `moonshot` | k3.1-pro, k3.1-pro-highspeed, k3.2-flash, k3, k3-256k, kimi-for-coding, kimi-for-coding-highspeed |
+| Kimi Code Plan (kimi.ai) | `kimi-code-plan-intl` | k3.1-pro, k3.1-pro-highspeed, k3.2-flash, k3, k3-256k, kimi-for-coding, kimi-for-coding-highspeed |
+| Moonshot (Open Platform) | `moonshot-open` | kimi-k3.1-pro, kimi-k3.1-pro-highspeed, kimi-k3.2-flash, kimi-k3 |
+| Moonshot (国际平台) | `moonshot-intl` | kimi-k3.1-pro, kimi-k3.1-pro-highspeed, kimi-k3.2-flash, kimi-k3 |
+| Alibaba Token Plan | `qwen` | auto, qwen4-max, qwen4-35b-a3b, qwen3.8-max, qwen3.8-flash, qwen3.7-max, qwen3.7-plus, qwen3.6-flash, glm-5.4, glm-5.3, glm-5.2, deepseek-v4-pro, deepseek-v4-pro-0813, deepseek-v4-flash-0731, deepseek-v4.1-flash, deepseek-v4.1-flash-1017, deepseek-v4.1-flash-1214 |
+| Alibaba Coding Plan（通义编程方案） | `alibaba-coding-plan-cn` | qwen3.7-plus, qwen3.6-plus, qwen3.5-plus, glm-5, kimi-k2.5, MiniMax-M2.5 |
+| Alibaba Coding Plan（国际） | `alibaba-coding-plan` | qwen3.7-plus, qwen3.6-plus, qwen3.5-plus, glm-5, kimi-k2.5, MiniMax-M2.5 |
+| MiniMax Token Plan CN | `minimax` | MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3, DeepSeek-Flash |
+| MiniMax International | `minimax-intl` | MiniMax-M4, MiniMax-M3.1-Flash, MiniMax-M3, DeepSeek-Flash |
+| 火山引擎编程计划 Coding Plan | `volcengine` | doubao-seed-2.1-pro, doubao-seed-2.1-lite, doubao-seed-2.0-mini, doubao-seed-evolving, doubao-seed-2.2-turbo, coze-2.2-turbo, kimi-k3.1-pro, kimi-k3.2-flash, kimi-k2.8-preview, glm-5.3, glm-5.3-flash, glm-5.4, deepseek-v4-flash, deepseek-v4-pro, deepseek-v4.1-flash, deepseek-v4.1-flash-1214, deepseek-v4.1-flash-economy |
+| 火山引擎智能体计划 Agent Plan | `volcengine-agent-plan` | doubao-seed-2.0-mini, doubao-seed-2.1-lite, doubao-seed-2.1-pro, doubao-seed-evolving, doubao-seed-2.2-turbo, coze-2.2-turbo, minimax-m4, kimi-k3.1-pro, kimi-k3.2-flash, kimi-k2.8-preview, glm-5.3, glm-5.3-flash, glm-5.4, deepseek-v4-flash, deepseek-v4-pro, deepseek-v4.1-flash, deepseek-v4.1-flash-1214, deepseek-v4.1-flash-economy |
+| 火山引擎 Ark（按量） | `volcengine-ark` | doubao-seed-2-1-pro-260628, doubao-seed-2-1-turbo-260628, doubao-seed-2-2-turbo-261215, coze-2-2-turbo-261215, doubao-seed-2-0-pro-260215, doubao-seed-2-0-mini-260428, doubao-seed-2-0-lite-260428, doubao-seed-evolving, glm-5-2-260617, glm-5-3-flash-260828, glm-5-4-261123, deepseek-v4-flash-ga-260731, deepseek-v4-pro-ga-260813, deepseek-v4-1-flash-261214, deepseek-v4-1-flash-economy-261214, kimi-k3-1-pro-261024 |
+| 腾讯混元编程计划 | `tencent-coding-plan` | tc-code-latest |
+| 腾讯混元 Token Plan | `tencent-token-plan` | tc-code-latest, hy4, hy4-flash, glm-5.4, glm-5.3, glm-5.3-flash, glm-5.2, kimi-k3.1-pro, kimi-k3, deepseek-v4-pro-0813, deepseek-v4.1-flash-1214, deepseek-v4.1-flash-1017 |
+| 腾讯 TokenHub | `tencent-tokenhub` | hy4, hy4-flash, hy3, glm-5.4, glm-5.3, glm-5.3-flash, glm-5.3-flashx, glm-5.2, kimi-k3, kimi-k3.1-pro, deepseek-v4-pro, deepseek-v4.1-flash |
+| 阶跃星辰 Step Plan | `stepfun-step-plan-cn` | step-5, step-3.7-flash, step-3.5-flash, step-3.5-flash-2603, deepseek-v4.1-flash |
+| 阶跃星辰 Step Plan（国际） | `stepfun-step-plan` | step-5, step-3.7-flash, step-3.5-flash, step-3.5-flash-2603, deepseek-v4.1-flash |
+| 中电信 SCNet Token Plan | `scnet-token-plan` | DeepSeek-V4.1-Flash, DeepSeek-V4.1-Flash-1017, DeepSeek-V4-Pro, DeepSeek-V4-Flash, GLM-5.3, GLM-5.3-Flash, GLM-5.2, Kimi-K3, Kimi-K3.1-Pro, Kimi-K2.7-Code, MiniMax-M3, Qwen3.8-Max, Qwen3.8-Flash |
+| 硅基流动 | `siliconflow-cn` | zai-org/GLM-5.3, zai-org/GLM-5.3-Flash, zai-org/GLM-5.2, Pro/moonshotai/Kimi-K2.6, deepseek-ai/DeepSeek-V4-Pro, deepseek-ai/DeepSeek-V4-Flash, deepseek-ai/DeepSeek-V4.1-Flash, moonshotai/Kimi-K2.7-Code |
+| 硅基流动（国际） | `siliconflow` | zai-org/GLM-5.3, zai-org/GLM-5.3-Flash, zai-org/GLM-5.2, moonshotai/Kimi-K3, moonshotai/Kimi-K3.1-Pro, moonshotai/Kimi-K2.7-Code, deepseek-ai/DeepSeek-V4-Pro, deepseek-ai/DeepSeek-V4-Flash, deepseek-ai/DeepSeek-V4.1-Flash, Qwen/Qwen3.8-2.4T-A95B, MiniMaxAI/MiniMax-M3, MiniMaxAI/MiniMax-M3.1-Flash, meituan-longcat/LongCat-2.0, openai/gpt-oss-120b |
+| 智谱开放平台（按量） | `zhipu` | glm-5.4, glm-5.3, glm-5.3-flash, glm-5.3-flashx, glm-5.2, glm-5-turbo, glm-5v-turbo |
+| Z.AI（按量） | `zai` | glm-5.4, glm-5.3, glm-5.3-flash, glm-5.3-flashx, glm-5.2, glm-5-turbo, glm-5v-turbo |
+| MiMo Token Plan CN | `mimo-token-plan-cn` | mimo-v2.6-pro, mimo-v2.6-flash, mimo-v2.6-pro-ultraspeed |
+| MiMo Token Plan SGP | `mimo-token-plan-sgp` | mimo-v2.6-pro, mimo-v2.6-flash, mimo-v2.6-pro-ultraspeed |
+| MiMo Token Plan AMS | `mimo-token-plan-ams` | mimo-v2.6-pro, mimo-v2.6-flash, mimo-v2.6-pro-ultraspeed |
 | 小米 MiMo（按量） | `mimo` | mimo-v2.6-pro, mimo-v2.6-flash, mimo-v2.6-pro-ultraspeed |
-| Umans AI Coding Plan | `umans-ai-coding-plan` | umans-coder、umans-flash、umans-kimi-k3、umans-glm-5.3-flash、umans-deepseek-v4.1-flash、umans-qwen3.6-35b-a3b |
-| 美团 LongCat | `longcat` | LongCat-2.0 |
-| 商汤 SenseNova | `sensenova` | kimi-k3、glm-5.2、deepseek-v4-pro、deepseek-v4-flash、sensenova-6.8-flash-lite |
+| Umans AI Coding Plan | `umans-ai-coding-plan` | umans-coder, umans-flash, umans-deepseek-v4.1-flash, umans-glm-5.4, umans-kimi-k3.1-pro, umans-ergo |
+| 美团 LongCat | `longcat` | LongCat-2.5, LongCat-2.6-Flash-Preview |
+| 商汤 SenseNova | `sensenova` | kimi-k3, deepseek-v4-pro, glm-5.2, deepseek-v4-flash, sensenova-6.8-flash-lite, sensenova-6.9-flash, deepseek-flash, glm-5.3 |
 | 夸娥 KUAE Coding Plan | `kuae` | GLM-4.7 |
 
 > **K3.1 Pro 上限**：四个 Kimi 提供方统一声明 1,048,576 token 上下文。两地 Code Plan 均采用保守的 131,072 token 输出上限，因为 [Code Plan 模型文档](https://www.kimi.com/code/docs/en/kimi-code/models.html) 未单独公布最大输出长度。[开放平台 API](https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart) 明确支持最多 1,048,576 completion token（默认 131,072），输入与输出共享上下文窗口。扩展在四个提供方上默认选择 High；开放平台 API 自身默认 Max。
 
 > [!NOTE]
-> 0.5.0 新增的 23 个提供方（硅基流动×2、腾讯混元×3、阶跃×2、SCNet、阿里 Coding Plan×2、MiniMax 国际版、Moonshot 国际版、Kimi 国际版、MiMo SGP/AMS/按量、Umans、LongCat、商汤、夸娥、智谱/Z.AI/Ark 按量）的模型阵容、上下文/输出上限与思考参数域均取自 [models.dev](https://models.dev)（社区维护的模型目录，数据截至 2026-10-01）。其中 13 家已经实测（见上方「已测试且可用」）；其余 10 家——**腾讯混元 Coding/Token Plan/TokenHub、阶跃 Step Plan（国际+CN）、SCNet、Umans、LongCat、夸娥、火山 Ark 按量**——为 models.dev 口径、遵循同一套 OpenAI 兼容契约但未实测，端点协议与 Key 体系以各官方文档为准，遇到 4xx/参数错误欢迎提 issue。
+> 0.5.0 新增的 23 个提供方（硅基流动×2、腾讯混元×3、阶跃×2、SCNet、阿里 Coding Plan×2、MiniMax 国际版、Moonshot 国际版、Kimi 国际版、MiMo SGP/AMS/按量、Umans、LongCat、商汤、夸娥、智谱/Z.AI/Ark 按量）最初取自 [models.dev](https://models.dev)（数据截至 2026-10-01）；自 **0.5.5** 起，其模型阵容、上下文/输出上限与思考参数契约已重新对齐各厂商官方文档。实测状态不变：33 家提供方中有 13 家经过实测（见下方「已测试且可用」）；**腾讯混元 Coding/Token Plan/TokenHub、阶跃 Step Plan（国际+CN）、SCNet、Umans、LongCat、夸娥、火山 Ark 按量**仍未在 VS Code 中实测，遵循 OpenAI 兼容契约，若特定端点返回 4xx/参数错误欢迎提 issue。
 
 > **MiniMax 更新（2026-12-04）**：国内及国际均新增 `MiniMax-M4`（1M 上下文、262,144 token 输出），保留 M3.1 Flash 与 M3（524,288 token 输出）。国内端点按[官方 OpenAI API 文档](https://platform.minimax.cn/docs/api-reference/text-openai-api.md)更新为 `https://api.minimax.cn/v1`。`MiniMax-M3.1-Flash-Preview` 已不在[官方当前模型列表](https://platform.minimax.io/docs/faq/models)中，因此从选择器移除，但这不代表已确认旧 API ID 拒绝调用。如此前选择了 Preview 或已移除的 M2.x，请重新选择 M4 或 M3.1 Flash；已保存的选择不会自动迁移。第三方托管模型不变。
 
 > **阶跃更新（2026-12-04）**：模型列表对齐[国内 Step Plan 文档](https://platform.stepfun.com/docs/zh/step-plan/overview.md)与[国际 Step Plan 文档](https://platform.stepfun.ai/docs/en/step-plan/overview)，两地均新增 Step 5（1M 上下文、65,536 token 输出）及 Step 3.5 Flash 2603。`step-router-v1` 仅加入国内列表，限纯文本；按较小路由目标保守设定 256,000 token 上下文，输出上限 65,536。Step 系列只提供官方文档中的思考档位，不再提供未受支持的 None 开关；请求显式使用 `reasoning_content` 返回思考内容。358 项自动化测试全部通过，维护者已确认 0.5.3 VSIX 实测通过；这不代表所有区域端点及模型组合均已验证。
+
+> **0.5.5 模型目录全量刷新（2026-12-30）**：全部 33 个提供方对照官方文档与套餐当前模型矩阵重新核对（不再仅依赖 models.dev），目录规模从 199 调整为 **231 个模型**。下文严格区分**官方公布的停服 / EOS / 弃用日期**与**从套餐当前模型列表移除**：不在套餐当前列表中并不等于上游 API ID 已确认关停。从选择器移除的条目不会自动迁移已保存的模型选择，若你之前保存的模型消失，请在模型选择器中重新选择。
+>
+> - **有官方日期的退役（仍在售的保留至到期并标注 tooltip）**：火山 Coding 与 Agent Plan 的 `glm-5.3` 于 `2027-01-05 14:00 (UTC+8)` 退役（建议改用 `glm-5.4`），`kimi-k2.8-preview` 与 `deepseek-v4-flash` 于 `2027-01-06 14:00 (UTC+8)` 退役（建议改用 `kimi-k3.1-pro` / `deepseek-v4.1-flash`）。火山 Ark 按量移除已过 EOS 日期（`2026-11-24`）的 `doubao-seed-2-0-code-preview-260215`，`doubao-seed-2-0-pro-260215` 保留并标注 `EOS 2027-01-22`。Kimi Code Plan（`moonshot` / `kimi-code-plan-intl`）新增 `k3.2-flash`，`k3` / `k3-256k` 标注「即将退役（未公布具体日期）」，`kimi-for-coding` / `kimi-for-coding-highspeed` 将于 `2027-01-12 20:00 UTC+8` 退役。
+> - **官方弃用/停服（已从选择器移除）**：Kimi 开放平台（`moonshot-open` / `moonshot-intl`）按官方 2026 年 12 月底弃用公告移除 `kimi-k2.6`、`kimi-k2.7-code`、`kimi-k2.7-code-highspeed`，并新增 `kimi-k3.2-flash`。腾讯 Token Plan 移除 `2026-12-30` 停服的 `hy3`（TokenHub 仍提供并加注说明），不加入 `2027-01-07` 停服的 `kimi-k2.7-code`；`hy4-preview` 由 `hy4` / `hy4-flash` 取代。Umans 移除已退役别名 `umans-kimi-k3`、`umans-glm-5.3-flash`、`umans-qwen3.6-35b-a3b`，不加入 `2026-12-28` 停服的 `umans-glm-5.3`。MiMo `mimo-v2.5`/`v2.5-pro`（已于 `2026-10-21` 退役）不再出现。
+> - **套餐当前模型矩阵对齐（不在列表 ≠ 已确认 API 关停）**：腾讯 Coding Plan 官方现仅提供 `tc-code-latest` Auto 路由（具名模型转至 Token Plan / TokenHub）。GLM Coding Plan 国内版与国际版统一为 3 款（`glm-5.4`、`glm-5.3`、`glm-5.3-flash`）。阿里 Coding Plan（国内/国际）对齐官方 6 款（`qwen3.7-plus`、`qwen3.6-plus`、`qwen3.5-plus`、`glm-5`、`kimi-k2.5`、`MiniMax-M2.5`）。LongCat 官方 vendor 由 `LongCat-2.0` 切换为 `LongCat-2.5` 与 `LongCat-2.6-Flash-Preview`（`LongCat-2.0` 仍在硅基流动国际版列表中）。阶跃 Step Plan 两地均对齐为 5 款——新增 `deepseek-v4.1-flash`，从选择器移除当前列表未列出的 `step-5-preview` 与国内 `step-router-v1`。
+> - **其他阵容调整**：Qwen Token Plan 新增 `qwen4-35b-a3b`、`glm-5.4`、`deepseek-v4.1-flash-1214`；MiniMax 两区新增 `DeepSeek-Flash`；火山 Coding/Agent 新增 `doubao-seed-2.2-turbo`、`coze-2.2-turbo`、`kimi-k3.1-pro`、`kimi-k3.2-flash`、`glm-5.4` 及 DeepSeek `1214`/`economy` 快照（Agent Plan 另新增 `minimax-m4`），并移除不在当前矩阵的旧条目；Ark 按量扩展为 16 个带日期快照；SCNet 新增 `DeepSeek-V4.1-Flash-1017` 与 `Kimi-K3.1-Pro`；硅基流动国际（14 款）与国内（8 款）更新托管阵容；商汤新增 `sensenova-6.9-flash`、`deepseek-flash`、`glm-5.3`；智谱/Z.AI 按量新增 `glm-5.4`（智谱另增 `glm-5-turbo`）；MiMo Token Plan CN/SGP/AMS 新增 `mimo-v2.6-pro-ultraspeed`（**仅限 Pro/Max 套餐档位**）。
+> - **腾讯通用 Token Plan 端点迁移**：`tencent-token-plan` 现使用 `https://tokenhub.tencentmaas.com/plan/v3`（原 `https://api.lkeap.cloud.tencent.com/plan/v3`）。腾讯 **Hy Token Plan** 是另一独立套餐，不在此端点上。
+> - **验证说明**：463 项自动化 mock 测试全部通过（`npm test`），覆盖模型阵容、选择器菜单、参数序列化、流式输出与工具循环 `reasoning_content` 处理。本次刷新**未进行任何真实厂商 API 实测**（构建环境无 API Key）；下方「已测试且可用」列表反映此前的手动实测记录，不代表 0.5.5 新阵容已逐模型实测。
 
 ## 已测试且可用
 
@@ -93,32 +102,55 @@
 - [ ] 测试 GLM Coding Plan（Z.AI 国际版，`glm-coding-plan`）
 - [ ] 测试未实测的 models.dev 口径提供方：腾讯混元 Coding/Token Plan/TokenHub、阶跃 Step Plan（国际+CN）、SCNet、Umans、LongCat、夸娥、火山 Ark 按量
 - [ ] 将 vendor 专属序列化开关下沉为 `VendorConfig` 标志位（`outputLimitField`、`acceptsReasoningContent`、`kimiHeaders`、`mimoReasoningContract`、`maxCompletionTokens`、`toolStream`），替代目前散落在 api.ts / provider.ts / extension.ts 的按 vendor ID 的 OR 判断链（review #24，0.5.0 延后）
-- [ ] 把临时序列化验证圆化为自动化测试（`node --test`）：MiMo 工具循环历史回填（thinking 开/关，含 VS Code 丢弃思考 part 的历史）、THINKING_BUDGET 映射、按模型菜单的 effort 钳制、199 模型菜单目录断言
+- [ ] 继续扩充自动化序列化测试（`node --test`）：在 `tests/*.test.cjs` 已覆盖的 231 模型目录/菜单与工具循环回填断言基础上，补全各模型 THINKING_BUDGET 映射矩阵与剩余厂商边界用例
 - [ ] 验证思考力度（DeepSeek None/High/Max；其他 None/Low/Medium/High 或 None/On）在各提供方上是否真实生效
 - [ ] 决定 0.5.0 是否走 marketplace pre-release 通道发布（尚有 10 家提供方未实测）
 - [ ] 未完待续……
 
 ## 功能
 
-- **多平台支持**：接入 30+ 个大模型平台/端点，共 199 款模型
-- **每模型独立的思考力度选择**：在 Copilot 模型选择器里 hover 任一支持思考的模型，**就地**为这一轮对话选思考等级——不再需要切全局开关
-  - **DeepSeek V4** 菜单：None / Low / High / Max（对齐 V4 API 的 reasoning_effort 取值；思考默认开启，None 显式关闭）
-  - **Kimi K3**（Code Plan 的 k3 / k3-256k、开放平台及国际版的 kimi-k3、火山托管的 kimi-k3）：Low / High / Max——无 None 档，思考始终开启；两端都映射到 reasoning_effort
-  - **Kimi for Coding**（Code Plan 的 kimi-for-coding，当前为 K2.8 Preview）：None / Low / High / Max——None 显式关闭思考
-  - **GLM-5.4 / GLM-5.3 家族**菜单：Low / High / Max——无 None 档，思考始终开启（含两个 Coding Plan 上的 GLM-5.4、GLM-5.3-Highspeed / FlashX、硅基流动与 SCNet/Umans/商汤等托管的 GLM-5.3；Coding 端点会把 glm-5.1、glm-4.7 等旧 ID 自动路由到 5.3 系）
-  - **GLM-5.2 家族**菜单：High / Max——思考恒开且原生域只有 high|max（Z.AI Coding Plan、智谱/Z.AI 按量、硅基流动托管）
-  - **MiniMax M4 / M3.1 Flash 与 Step 5**：Low / Medium / High / XHigh / Max 五档，无 None；扩展默认 High（MiniMax API 自身默认 Max）
-  - **硅基流动托管的 Kimi/DeepSeek/Qwen/MiniMax/LongCat/Hy3/gpt-oss**：None / Low / High / Max——映射到 enable_thinking + thinking_budget（128–32768）
-  - **SCNet / 商汤托管的 DeepSeek V4 Pro**：None / High / Max（原生域 high|max，low/medium 自动收敛到 high）
-  - **Qwen4 Max**（`qwen`）：None / Low / High / XHigh（默认 High）—— 混合 `enable_thinking` 开关 + 原生 `reasoning_effort`
-  - 4 档菜单（None / Low / Medium / High）：通义千问推理款、Ark/火山 doubao 系、Ark 托管的 GLM-5.2、Umans 与商汤的 Qwen/effort 款
-  - **阶跃 Step 5 Preview / Step 3.7 Flash / Step Router V1**：Low / Medium / High；**Step 3.5 Flash / 2603**：Low / High——仅提供文档支持的档位，不提供思考关闭开关
-  - 2 档菜单（None / On）：仅支持思考开关、无 effort 等级的模型（Kimi K2.6、MiniMax-M3、5.3 之前的 GLM、GLM-5V/5-Turbo、GLM-4.7、腾讯混元 hy3/hy4 与托管款、Alibaba Coding Plan 推理款、MiMo v2.6 全系）——MiniMax-M3 与 MiMo 的 None 是真关闭思考
-  - 思考锁定的模型不提供菜单：K2.7 Code 高速档（Code Plan 的 kimi-for-coding-highspeed、开放平台/国际版的 kimi-k2.7-code(-highspeed)）、MiniMax M2.x、硅基流动 CN 的部分快照款——它们的"None"要么被静默换模型、要么思考照样运行
+- **多平台支持**：33 个厂商端点，共 231 款模型
+- **每模型独立的思考力度选择**：在 Copilot 模型选择器里 hover 任一支持思考的模型，**就地**为这一轮对话选思考等级——不再需要切全局开关。程序化调用传入不在菜单域内的值时会收敛到该模型菜单允许的档位（菜单含 `high` 时回落到 `high`，否则回落到菜单默认值）。
+  - **DeepSeek**：
+    - 官方 `deepseek`（`deepseek-flash`、`deepseek-v4-pro`）：None / Low / High / Max——映射到 `reasoning_effort`（`low`/`high`/`max`，默认 High），None 显式发送 `thinking: { type: "disabled" }`。
+    - 第三方托管 DeepSeek 按各宿主域映射（`api.ts` 负责字段名转换）；在支持的宿主上回传真实 `reasoning_content`，仅对标记了 `needsReasoningBackfillWhenThinking` 的模型在工具循环中补空串——MiniMax 上绝不伪造思考内容。
+  - **Kimi K3 / K3.1 / K3.2 家族**：
+    - Code Plan 的 `k3`、`k3-256k`、`k3.1-pro`(-highspeed)、`k3.2-flash`，开放平台 `kimi-k3` / `kimi-k3.1-pro`(-highspeed)，以及火山/腾讯托管的 `k3` / `k3.1-pro`：Low / High / Max——无 None 档，思考始终开启，映射到 `reasoning_effort`（Code Plan 同时发送 `thinking: { type: "enabled" }`，开放平台不发送 `thinking` 对象）。
+    - 开放平台及国际版 `kimi-k3.2-flash`（`moonshot-open` / `moonshot-intl`）：**Low / Medium / High / XHigh / Max**（默认 High，思考恒开，仅发 `reasoning_effort`，输出上限字段使用 `max_completion_tokens`）。
+  - **Kimi for Coding**（Code Plan 的 `kimi-for-coding`，K2.8 Preview）：None / Low / High / Max——None 发送 `thinking: { type: "disabled" }`；将于 `2027-01-12 20:00 UTC+8` 退役。同系 `kimi-for-coding-highspeed` 为思考锁定（无菜单）。
+  - **GLM-5.4 / GLM-5.3 家族**：Low / High / Max——思考始终开启且只发 `reasoning_effort`（不发 `thinking` 或 `enable_thinking`），覆盖 GLM Coding Plan、智谱/Z.AI 按量、火山/Agent/Ark 快照、腾讯 `glm-5.4`/`5.3`/`5.3-flash`/`5.3-flashx`、Qwen 托管 `glm-5.4`/`5.3`、硅基流动 `zai-org/GLM-5.3(-Flash)`、商汤 `glm-5.3`、Umans `umans-glm-5.4`。SCNet 的 `GLM-5.3`/`GLM-5.3-Flash` 为思考锁定（发 `enable_thinking: true`，无菜单）。
+  - **GLM-5.2 菜单因宿主而异**：
+    - 智谱/Z.AI 按量（`glm-5.2`）、Ark `glm-5-2-260617`、腾讯 `glm-5.2`：None / High / Max——`thinking` 对象（`enabled`/`disabled`）加开启时的 `reasoning_effort`（`high`/`max`）。
+    - 硅基流动 `zai-org/GLM-5.2`：High / Max——仅原生 `reasoning_effort`（不发 `enable_thinking`）。
+    - Qwen Token Plan `glm-5.2`：None / Low / High / Max——开启时发 `reasoning_effort`，None 发 `enable_thinking: false`。
+    - 商汤 `glm-5.2`：None / High——关闭时发字面量 `reasoning_effort: "none"`。
+  - **MiniMax 与 Step 5 五档菜单**：
+    - MiniMax `MiniMax-M4` / `MiniMax-M3.1-Flash` 与阶跃 `step-5`：Low / Medium / High / XHigh / Max（扩展默认 High）。MiniMax M4/M3.1 Flash 思考恒开（`thinking: { type: "adaptive" }` + `reasoning_effort`）；`step-5` 思考恒开（`reasoning_effort` + `reasoning_format: "deepseek-style"`）。
+    - MiniMax `DeepSeek-Flash`：**None / Low / Medium / High / XHigh / Max**（`none-low-medium-high-xhigh-max`，默认 High）——`thinking: { type: "adaptive" | "disabled" }` 加开启时的 `reasoning_effort`。MiniMax `MiniMax-M3` 为普通 None / On 开关。MiniMax M4、M3.1-Flash、DeepSeek-Flash 在工具轮间回传真实 `reasoning_content` 且不补造缺失思考。
+  - **Qwen Token Plan（`qwen`）**：
+    - `auto`：None / On 开关——只发 `enable_thinking`，绝不发 `thinking_budget` 或 `reasoning_effort`（因可能路由到推理模型，工具循环会回填 `reasoning_content`）。
+    - `qwen4-max`、`qwen4-35b-a3b`：None / Low / High / XHigh（默认 High）——`enable_thinking` 加 `reasoning_effort`，不发 `thinking_budget`。
+    - `qwen3.8-max`、`qwen3.8-flash`（及 `qwen3.7-max`/`qwen3.7-plus`/`qwen3.6-flash`）：None / Low / Medium / High（默认 Medium）——`qwen3.8-*` 发 `enable_thinking` + `reasoning_effort`；`qwen3.7-*` / `qwen3.6-flash` 使用 `enable_thinking` + `thinking_budget`。
+    - 托管 `glm-5.4`/`glm-5.3` 为 Low / High / Max（仅 `reasoning_effort`）；托管 DeepSeek V4 开启时发 `reasoning_effort`（`deepseek-v4-pro` 为 `none-high-max`，其余为 `none-low-high-max`），None 发 `enable_thinking: false`。
+  - **腾讯 Token Plan 与 TokenHub**：
+    - `hy4` / `hy4-flash`：None / High——`thinking` 对象加开启时的 `reasoning_effort: "high"`（绝不发送混元字面量 `"no_think"`）。
+    - 仅 TokenHub 的 `hy3`：None / Low / High——`thinking` 对象加 `reasoning_effort`（`low`/`high`）。
+    - `tc-code-latest`（Coding Plan 与 Token Plan）：非思考 Auto 路由——选择器无菜单，请求体也不携带思考字段。
+  - **火山 Coding / Agent 与 Ark 按量**：
+    - 火山 `doubao-seed-evolving` / `2.2-turbo` / `coze-2.2-turbo` / `kimi-k2.8-preview` 与 Ark `doubao-seed-evolving` / `2-2-turbo-261215` / `coze-2-2-turbo-261215`：None / Low / High / Max（`thinking` 对象 + effort）；火山/Ark 较早的豆包快照为 None / Low / Medium / High。
+    - 火山/Ark DeepSeek `v4-flash`/`v4-pro`（Ark 为 `-ga-*`）：None / Low / High；`deepseek-v4.1-flash*`（Ark 为 `deepseek-v4-1-flash-*`）：None / Low / High / Max——`thinking` 对象 + `reasoning_effort`；DeepSeek 轮次回传 `reasoning_content` 并在工具循环补空串（豆包为加密思考，不回传 `reasoning_content`）。
+    - 火山 `minimax-m4`（仅 Agent Plan）为 None / On 开关。
+  - **阶跃 Step Plan**：`step-5` → Low / Medium / High / XHigh / Max；`step-3.7-flash` → Low / Medium / High（默认 Medium）；`step-3.5-flash` / `2603` → Low / High（默认 High）——原生 Step 模型思考恒开、无 None 开关。托管 `deepseek-v4.1-flash` → None / Low / High / Max，关闭时发 `reasoning_effort: "none"`。
+  - **SCNet**：`DeepSeek-*` → None / High / Max（`enable_thinking` + `reasoning_effort`）；`Kimi-K3.1-Pro` → Low / High / Max（仅 `reasoning_effort`）；`Qwen3.8-Max` / `Qwen3.8-Flash` → None / On 开关（`enable_thinking`）；其余锁定的 GLM/Kimi/MiniMax 条目不提供菜单。
+  - **商汤 SenseNova**：`sensenova-6.9-flash` / `deepseek-flash` → None / Low / High / Max（通过 `reasoning_effort`，关闭时发字面量 `"none"`）；`glm-5.2` / `deepseek-v4-flash` → None / High；`deepseek-v4-pro` → None / High / Max（None 发 `thinking: { type: "disabled" }`）；`kimi-k3` / `glm-5.3` → Low / High / Max；`sensenova-6.8-flash-lite` → None / Low / Medium / High。
+  - **Umans**：`umans-coder`、`umans-flash`、`umans-deepseek-v4.1-flash`、`umans-kimi-k3.1-pro` → None / Low / High / Max（None 发 `thinking` 对象，其余发 `reasoning_effort`）；`umans-glm-5.4` → Low / High / Max（思考恒开）。
+  - **硅基流动**：`zai-org/GLM-5.3(-Flash)`（Low / High / Max）与 `zai-org/GLM-5.2`（High / Max）使用原生 `reasoning_effort`；多数托管 Kimi / DeepSeek / Qwen / MiniMax / LongCat / `gpt-oss-120b` 模型为 None / Low / High / Max，映射到 `enable_thinking` + `thinking_budget`（1024–32768，`high` = 16384，`max` = 32768），例外为 CN `deepseek-ai/DeepSeek-V4-Pro`（None / High / Max）与 CN `Pro/moonshotai/Kimi-K2.6`（None / On 开关）。
+  - **2 档菜单（None / On）**：仅提供思考开关、无 effort 档位的模型：`MiniMax-M3`、按量 `glm-5-turbo`/`glm-5v-turbo` 与夸娥 `GLM-4.7`、LongCat `LongCat-2.5`/`LongCat-2.6-Flash-Preview`、MiMo v2.6 全系（含 `mimo-v2.6-pro-ultraspeed`）、阿里 Coding Plan 的 `qwen3.7-plus`/`qwen3.6-plus`/`qwen3.5-plus`/`glm-5`/`kimi-k2.5`、Qwen `auto`、SCNet `Qwen3.8-*`、火山 `minimax-m4` 与硅基流动 CN `Pro/moonshotai/Kimi-K2.6`——None 会发送各厂商显式关闭字段（`thinking` disabled 或 `enable_thinking: false`）。
+  - **思考锁定的模型不提供菜单**：Code Plan 的 `kimi-for-coding-highspeed`、Umans `umans-ergo`（不发送任何思考参数）、SCNet 的 `GLM-5.3`/`GLM-5.3-Flash`/`GLM-5.2`/`Kimi-K3`/`Kimi-K2.7-Code`/`MiniMax-M3`、阿里 Coding Plan 的 `MiniMax-M2.5`——上游始终保持思考开启，选择器无法关闭。
 - **思考 UI**：支持推理的模型会通过 `LanguageModelThinkingPart` 展示可折叠的思考过程
 - **上下文用量显示**：请求携带 `stream_options: { include_usage: true }` 并把真实 token 用量回报给 Copilot Chat，上下文指示条显示实际用量而不是 0；首轮拿到真实用量前以 CJK 感知估算兜底（中文 ≈ 1 token/字）
-- **视觉支持**：目录中标注 `imageInput` 的模型（deepseek-flash、GLM-5.4/5.3-Flash/FlashX/4.6V/5V-Turbo、Kimi K2.5+/K3、MiniMax-M4/M3.1/M3、Qwen 视觉款、doubao 全系、MiMo v2.6 全系、step-5/3.7、Umans 系、商汤 6.8 等）可以读取 Copilot Chat 中附加的图片
-- **工具调用**：兼容模型的函数调用支持
+- **视觉支持**：目录中标注 `imageInput` 的模型（`deepseek-flash`、各端点标注支持的 GLM-5.4 / 5.3-Flash / FlashX / 5V-Turbo、Kimi K3/K3.1/K3.2 及 K2.5 条目、MiniMax M4/M3.1-Flash/M3/`DeepSeek-Flash`、Qwen 视觉款、豆包 Seed 系、MiMo v2.6 全系、阶跃 `step-5`/`step-3.7-flash`/`deepseek-v4.1-flash`、除 `umans-ergo` 外的 Umans 模型、LongCat 2.5/2.6-Flash-Preview、商汤 6.8/6.9 等）可以读取 Copilot Chat 中附加的图片
+- **工具调用**：兼容模型的函数调用支持（硅基流动的 `openai/gpt-oss-120b` 标记为 `toolCalling: false`）
 
 ## 使用方法
 
@@ -227,6 +259,19 @@ src/
 ## 更新日志
 
 > 完整历史版本日志见 [Releases](https://github.com/LyaQanYi/OmniCopilot/releases) 页面。
+
+### 0.5.5 — 2026-12-30
+
+- **全目录刷新（33 个厂商，199 → 231 个模型）**：截至 2026-12-29 对照官方文档与套餐模型矩阵重新核对模型 ID、上下文/输出上限、视觉与工具标志及思考参数域。中英文 README 提供方表格现逐字列出全部模型 ID，并由自动化测试校验一致性。
+- **Kimi**：两个 Code Plan 区域新增 `k3.2-flash`（`low/high/max`，发送 `thinking` 对象，`max_completion_tokens` 输出上限 131,072）；两个开放平台区域新增 `kimi-k3.2-flash`（`low/medium/high/xhigh/max`，仅发 `reasoning_effort`，输出上限 1M）。开放平台按 12 月底弃用公告移除 `kimi-k2.6` / `kimi-k2.7-code`(-highspeed)。`k3`/`k3-256k` tooltip 标注「即将退役」；`kimi-for-coding`(-highspeed) tooltip 标注 `2027-01-12 20:00 UTC+8` 退役时间。
+- **GLM**：GLM Coding Plan 国内与国际统一为官方 3 款阵容（`glm-5.4`、`glm-5.3`、`glm-5.3-flash`）；智谱/Z.AI 按量新增 `glm-5.4`（智谱另增 `glm-5-turbo`），`glm-5.2` 调整为混合思考（`thinking` 对象 + `high|max` effort，`none-high-max` 菜单）。GLM/智谱/Z.AI/夸娥流式工具调用继续发送 `tool_stream: true`。
+- **MiniMax**：两地新增 `DeepSeek-Flash`，采用新增菜单 `none-low-medium-high-xhigh-max`（`thinking` `adaptive`/`disabled` + `reasoning_effort`，使用 `max_completion_tokens`，回传 `reasoning_content` 且不伪造缺失思考）。
+- **Alibaba Token Plan（`qwen`）**：新增 `qwen4-35b-a3b`（`low/high/xhigh`）、`glm-5.4` 与 `deepseek-v4.1-flash-1214`；`auto` 现只发送 `enable_thinking`；`qwen3.8-max`/`flash` 组合 `enable_thinking` + `reasoning_effort`（不发 `thinking_budget`）；托管 `glm-5.4`/`5.3` 只发 `reasoning_effort`。
+- **Alibaba Coding Plan**：国内与国际对齐官方 6 款（`qwen3.7-plus`、`qwen3.6-plus`、`qwen3.5-plus`、`glm-5`、`kimi-k2.5`、`MiniMax-M2.5`）。
+- **火山 Coding / Agent / Ark**：对齐最新套餐矩阵与带日期快照；`glm-5.3`（`2027-01-05 14:00 UTC+8`）、`kimi-k2.8-preview` 与 `deepseek-v4-flash`（`2027-01-06 14:00 UTC+8`）在到期前保留并附退役 tooltip；Ark 移除已过 EOS（`2026-11-24`）的 `doubao-seed-2-0-code-preview-260215`，并在 `doubao-seed-2-0-pro-260215` 上标注 `EOS 2027-01-22`。托管 DeepSeek 回传 `reasoning_content` 并在工具循环补空串；豆包加密思考不回传。
+- **腾讯**：Coding Plan 仅保留 `tc-code-latest`（不发送思考字段）。通用 Token Plan 基础 URL 迁移至 `https://tokenhub.tencentmaas.com/plan/v3`，与 TokenHub 同步扩展为 12 款：`hy4`/`hy4-flash`（`none-high`，`thinking` 对象——绝不发字面量 `"no_think"`）、`glm-5.2`（`none-high-max`）、`glm-5.4`/`5.3`/`5.3-flash`/`5.3-flashx` 与 `kimi-k3`/`k3.1-pro`（仅 effort）、DeepSeek（`none-low-high-max`，回传真实 `reasoning_content` 但不伪造缺失思考）。Token Plan 的 `hy3` 在 `2026-12-30` 停服前移除，TokenHub 继续保留（192K/128K，`none-low-high`）。
+- **阶跃、SCNet、硅基流动、商汤、Umans、LongCat、MiMo**：阶跃两地对齐 5 款（新增支持 `reasoning_effort: "none"` 关闭思考的 `deepseek-v4.1-flash`，从选择器移除 `step-5-preview` 与国内 `step-router-v1`）；SCNet 新增 `DeepSeek-V4.1-Flash-1017` 与仅 effort 的 `Kimi-K3.1-Pro`；硅基流动国际（14 款）与国内（8 款）更新阵容（`gpt-oss-120b` 标记 `toolCalling: false`）；商汤新增 `sensenova-6.9-flash`、`deepseek-flash`、`glm-5.3`；Umans 新增 `umans-glm-5.4`、`umans-kimi-k3.1-pro` 与思考锁定的 `umans-ergo` 并移除退役别名；LongCat 切换为 `LongCat-2.5` 与 `LongCat-2.6-Flash-Preview`；MiMo Token Plan 新增 `mimo-v2.6-pro-ultraspeed`（限 Pro/Max 档位）并仅在工具调用轮回填 `reasoning_content`。
+- **验证说明**：463 项自动化测试全部通过（`npm test`），其中新增 `tests/model-refresh-055.test.cjs` 80 项用例并更新了 MiniMax/Kimi/阶跃/流式测试。所有测试均 mock HTTP 响应——**未持有 API Key，未进行真实厂商 API 实测**，选择器变更也不会自动迁移已保存的模型选择。扩展与锁文件版本统一为 **0.5.5**。
 
 ### 0.5.4 — 2026-12-04
 

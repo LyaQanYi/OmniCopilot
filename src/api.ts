@@ -181,7 +181,9 @@ export class OpenAICompatibleClient {
 					options.vendorId === "kimi-code-plan-intl") &&
 					(model === "k3" || model === "k3-256k" || model === "kimi-k3" ||
 						model === "k3.1-pro" || model === "k3.1-pro-highspeed" ||
-						model === "kimi-k3.1-pro" || model === "kimi-k3.1-pro-highspeed"))
+						model === "k3.2-flash" ||
+						model === "kimi-k3.1-pro" || model === "kimi-k3.1-pro-highspeed" ||
+						model === "kimi-k3.2-flash"))
 			) {
 				body.max_completion_tokens = options.maxTokens;
 			} else {
@@ -256,43 +258,52 @@ export class OpenAICompatibleClient {
 				break;
 
 			case "qwen":
-				// Qwen uses enable_thinking + optional thinking_budget
-				// (tokens, range 1-32768). 3.5/3.6/3.7/3.8 series default
-				// to thinking ON, qwen3-max defaults OFF; history
-				// reasoning_content is ignored unless preserve_thinking is
-				// set (not sent — a quality/cost tradeoff).
-				//
-				// DashScope-hosted GLM/DeepSeek models take the
-				// vendor-native reasoning_effort knob instead of
-				// thinking_budget. Per DashScope's own docs: the DeepSeek
-				// page lists low|high|max (default high) with "low"
-				// supported only on deepseek-v4.1-flash,
-				// deepseek-v4-flash-0731 and deepseek-v4-pro-0813; the
-				// GLM page lists low|high|max for glm-5.3 (thinking-only
-				// mode) and a wider domain for glm-5.2. Each model's menu
-				// encodes exactly that domain (non-snapshot v4-pro offers
-				// High/Max only), so the clamped value passes through.
-				// qwen4-max is a hybrid of the two shapes below:
-				// the enable_thinking toggle, but a native reasoning_effort knob
-				// instead of thinking_budget (the two are mutually exclusive).
-				// GA domain: low|high|xhigh, default high.
-				if (model === "qwen4-max") {
+				// Native Qwen models use enable_thinking; thinking_budget is
+				// only for the budget-based Qwen line (3.6/3.7-flash etc.).
+				// `auto` routes server-side and must never receive a
+				// thinking_budget or reasoning_effort hint.
+				if (model === "auto") {
+					body.enable_thinking = thinking;
+					break;
+				}
+				// Hybrid Qwen4 and Qwen3.8 models pair enable_thinking with a
+				// native reasoning_effort knob (mutually exclusive with
+				// thinking_budget). qwen4-max / qwen4-35b-a3b take low|high|xhigh;
+				// qwen3.8-max / qwen3.8-flash take low|medium|high (high is
+				// promoted to xhigh server-side).
+				if (
+					model === "qwen4-max" ||
+					model === "qwen4-35b-a3b" ||
+					model === "qwen3.8-max" ||
+					model === "qwen3.8-flash"
+				) {
 					body.enable_thinking = thinking;
 					if (thinking && effort) {
 						body.reasoning_effort = effort;
 					}
 					break;
 				}
+				// Hosted GLM-5.3 / GLM-5.4 run in thinking-only mode on DashScope:
+				// never send enable_thinking (even false), only reasoning_effort.
+				if (model === "glm-5.3" || model === "glm-5.4") {
+					if (thinking && effort) {
+						body.reasoning_effort = effort;
+					}
+					break;
+				}
+				// Other DashScope-hosted GLM/DeepSeek models take vendor-native
+				// reasoning_effort when thinking; None falls through to
+				// enable_thinking=false on toggleable IDs.
 				if (
 					thinking &&
 					effort &&
 					(model === "glm-5.2" ||
-						model === "glm-5.3" ||
 						model === "deepseek-v4-pro" ||
 						model === "deepseek-v4-pro-0813" ||
 						model === "deepseek-v4-flash-0731" ||
 						model === "deepseek-v4.1-flash" ||
-						model === "deepseek-v4.1-flash-1017")
+						model === "deepseek-v4.1-flash-1017" ||
+						model === "deepseek-v4.1-flash-1214")
 				) {
 					body.reasoning_effort = effort;
 					break;
@@ -311,13 +322,14 @@ export class OpenAICompatibleClient {
 			case "kimi-code-plan-intl":
 				// Kimi requires thinking object on every request, enabled or disabled.
 				body.thinking = { type: thinking ? "enabled" : "disabled" };
-				// K3 / K3.1 / kimi-for-coding take top-level reasoning_effort
-				// (low | high | max, endpoint default high; kimi-for-coding —
-				// K2.8 Preview — additionally offers None via the thinking
-				// object). Other Code Plan models do not support effort.
+				// K3 / K3.1 / K3.2 Flash / kimi-for-coding take top-level
+				// reasoning_effort (low | high | max on Code Plan, default high;
+				// kimi-for-coding — K2.8 Preview — additionally offers None via
+				// the thinking object).
 				if (
 					(model === "k3" || model === "k3-256k" || model === "kimi-for-coding" ||
-						model === "k3.1-pro" || model === "k3.1-pro-highspeed") &&
+						model === "k3.1-pro" || model === "k3.1-pro-highspeed" ||
+						model === "k3.2-flash") &&
 					thinking &&
 					effort
 				) {
@@ -326,71 +338,46 @@ export class OpenAICompatibleClient {
 				break;
 
 			case "moonshot-intl":
-				// International open platform (api.moonshot.ai) — same contract
-				// as the CN one: K3 / K3.1 always think and take top-level
-				// reasoning_effort (no thinking object); kimi-k2.6 accepts an
-				// explicit disable; K2.7 Code models think permanently.
-				if (model === "kimi-k3" || model === "kimi-k3.1-pro" || model === "kimi-k3.1-pro-highspeed") {
-					if (thinking && effort) {
-						body.reasoning_effort = effort;
-					}
-				} else if (model === "kimi-k2.6" && !thinking) {
-					body.thinking = { type: "disabled" };
-				}
-				break;
-
 			case "moonshot-open":
-				// Kimi Open Platform (api.moonshot.cn/v1) — per-model thinking
-				// domains (see the platform's "thinking models" doc):
-				// - K3 / K3.1: always think; top-level reasoning_effort =
-				//   low|high|max; the thinking object must NOT be sent.
-				// - kimi-k2.7-code(-highspeed): always thinks; thinking.type
-				//   accepts only "enabled" (sending "disabled" errors), so
-				//   nothing is sent — "None" just strips output client-side.
-				// - kimi-k2.6: thinking on by default; send an explicit
-				//   disable when the user picks None. No reasoning_effort.
-				if (model === "kimi-k3" || model === "kimi-k3.1-pro" || model === "kimi-k3.1-pro-highspeed") {
+				// Kimi Open Platform (CN api.moonshot.cn / intl api.moonshot.ai):
+				// K3 / K3.1 / K3.2 Flash always think and take top-level
+				// reasoning_effort only (K3 / K3.1 low|high|max; K3.2 Flash
+				// low|medium|high|xhigh|max, API default max); the thinking
+				// object must NOT be sent. Legacy toggle models are retired.
+				if (
+					model === "kimi-k3" ||
+					model === "kimi-k3.1-pro" ||
+					model === "kimi-k3.1-pro-highspeed" ||
+					model === "kimi-k3.2-flash"
+				) {
 					if (thinking && effort) {
 						body.reasoning_effort = effort;
 					}
-				} else if (model === "kimi-k2.6" && !thinking) {
-					body.thinking = { type: "disabled" };
 				}
 				break;
 
 			case "volcengine":
 			case "volcengine-agent-plan":
-				// Volcengine deep-thinking doc (2026-09-22). thinking.type
-				// "enabled" is the default for every plan model except
-				// glm-5.3-flash, which accepts "enabled" only — its
-				// always-on behavior is enforced upstream via
-				// ALWAYS_THINKING_MODEL_IDS, so a disable can never be
-				// serialized for it; its reasoning_effort domain is
-				// low|high|max (API default max) and maps 1:1 from the
-				// always-on menu.
-				// reasoning_effort mapping for the rest (official table):
-				// - doubao-seed-2.1-pro/lite/evolving (default high) and
-				//   doubao-seed-2.0-mini (default medium): low/medium/high
-				//   pass through natively (menu Max not offered).
-				// - deepseek-v4.1-flash (default high): low/high/max pass
-				//   through natively.
-				// - deepseek-v4-flash/v4-pro (default high): medium→low and
-				//   max→high server-side, so Medium is not offered and the
-				//   menu's Max maps to high here.
-				if (model === "glm-5.3-flash") {
+				// Volcengine plan deep-thinking contract: always-on GLM-5.3 /
+				// 5.3-Flash / 5.4 and Kimi K3.1 Pro / K3.2 Flash accept only
+				// reasoning_effort (no thinking object; thinking disable is
+				// enforced upstream via ALWAYS_THINKING_MODEL_IDS). All other
+				// plan models accept thinking.type enabled|disabled plus
+				// reasoning_effort within their catalog menu domain.
+				if (
+					model === "glm-5.3" ||
+					model === "glm-5.3-flash" ||
+					model === "glm-5.4" ||
+					model === "kimi-k3.1-pro" ||
+					model === "kimi-k3.2-flash"
+				) {
 					if (thinking && effort) {
 						body.reasoning_effort = effort;
 					}
 					break;
 				}
-				// Doubao Seed / DeepSeek default thinking ON, so "None"
-				// must send an explicit disable.
 				body.thinking = { type: thinking ? "enabled" : "disabled" };
 				if (thinking && effort) {
-					// models.dev: deepseek-v4-flash and deepseek-v4-pro on these
-					// plan endpoints have domain minimal|low|medium|high (no max).
-					// Catalog marks them four-level so picker never sends max;
-					// pass through as-is.
 					body.reasoning_effort = effort;
 				}
 				break;
@@ -414,10 +401,15 @@ export class OpenAICompatibleClient {
 			case "minimax":
 			case "minimax-intl":
 				const supportsMiniMaxEffort = model === "MiniMax-M4" || model === "MiniMax-M3.1-Flash";
-				if (model === "MiniMax-M3" || supportsMiniMaxEffort) {
-					body.thinking = { type: thinking ? "adaptive" : "disabled" };
+				const isMiniMaxDeepSeek = model === "DeepSeek-Flash";
+				// MiniMax-hosted DeepSeek-Flash returns reasoning_content in a
+				// separate field and accepts low|medium|high|xhigh|max (or disabled).
+				if (model === "MiniMax-M3" || supportsMiniMaxEffort || isMiniMaxDeepSeek) {
+					body.thinking = {
+						type: thinking ? "adaptive" : "disabled",
+					};
 				}
-				if (supportsMiniMaxEffort && thinking && effort) {
+				if ((supportsMiniMaxEffort || isMiniMaxDeepSeek) && thinking && effort) {
 					body.reasoning_effort = effort;
 				}
 				break;
@@ -453,32 +445,66 @@ export class OpenAICompatibleClient {
 				break;
 
 			case "tencent-coding-plan":
-			case "tencent-token-plan":
-			case "tencent-tokenhub":
-				// Hunyuan plans on LKEAP: Qwen-style enable_thinking.
-				// Non-reasoning models (instruct/turbos/tc-code) ignore it.
-				body.enable_thinking = thinking;
+				// Coding Plan serves only the non-thinking tc-code-latest Auto
+				// router — never attach a thinking field.
 				break;
 
-			case "stepfun-step-plan":
-			case "stepfun-step-plan-cn":
-				body.reasoning_format = "deepseek-style";
+			case "tencent-token-plan":
+			case "tencent-tokenhub":
+				// TokenHub / Token Plan (131208 deep-thinking doc): hybrid models
+				// take thinking.type enabled|disabled plus native reasoning_effort
+				// (hy4/hy4-flash high; hy3 low|high; DeepSeek low|high|max;
+				// glm-5.2 high|max — never send hy4's literal "no_think", disabled
+				// goes through thinking.type). Always-on GLM-5.3+/Kimi K3 models
+				// take reasoning_effort only.
+				if (model === "tc-code-latest") {
+					break;
+				}
+				if (
+					model === "glm-5.4" ||
+					model === "glm-5.3" ||
+					model === "glm-5.3-flash" ||
+					model === "glm-5.3-flashx" ||
+					model === "kimi-k3" ||
+					model === "kimi-k3.1-pro"
+				) {
+					if (thinking && effort) {
+						body.reasoning_effort = effort;
+					}
+					break;
+				}
+				body.thinking = { type: thinking ? "enabled" : "disabled" };
 				if (thinking && effort) {
 					body.reasoning_effort = effort;
 				}
 				break;
 
+			case "stepfun-step-plan":
+			case "stepfun-step-plan-cn":
+				// Step Plan requests deepseek-style reasoning_content. Native Step
+				// models are always-on; hosted deepseek-v4.1-flash supports
+				// disabling via reasoning_effort: "none".
+				body.reasoning_format = "deepseek-style";
+				if (model === "deepseek-v4.1-flash") {
+					body.reasoning_effort = thinking ? (effort ?? "high") : "none";
+				} else if (thinking && effort) {
+					body.reasoning_effort = effort;
+				}
+				break;
+
 			case "scnet-token-plan":
-				// SCNet hosts DeepSeek behind its native knob (high|max per
-				// models.dev, matching the menu); the rest of the line-up
-				// takes enable_thinking.
-				if (model.startsWith("DeepSeek")) {
-					if (thinking) {
-						if (effort) {
-							body.reasoning_effort = effort;
-						}
-					} else {
-						body.thinking = { type: "disabled" };
+				// SCNet official chat doc: DeepSeek toggles via enable_thinking
+				// and takes reasoning_effort when thinking; Kimi-K3.1-Pro is
+				// always-on (reasoning_effort only); the remaining models take
+				// enable_thinking.
+				if (model === "Kimi-K3.1-Pro") {
+					if (thinking && effort) {
+						body.reasoning_effort = effort;
+					}
+				} else if (model.startsWith("DeepSeek")) {
+					body.enable_thinking = thinking;
+					if (thinking && effort) {
+						body.reasoning_effort = effort;
 					}
 				} else {
 					body.enable_thinking = thinking;
@@ -497,16 +523,17 @@ export class OpenAICompatibleClient {
 				break;
 
 			case "longcat":
-				// LongCat-2.0: thinking toggle via enable_thinking.
-				body.enable_thinking = thinking;
+				// LongCat-2.5 / 2.6-Flash-Preview: OpenAI-style thinking object.
+				body.thinking = { type: thinking ? "enabled" : "disabled" };
 				break;
 
 			case "sensenova":
 				// SenseNova expresses off as a literal reasoning_effort
 				// "none" value on the glm-5.2 / deepseek-v4-flash /
-				// 6.8-flash-lite models; deepseek-v4-pro disables via the
-				// thinking object and kimi-k3 mirrors its native contract.
-				if (model === "kimi-k3") {
+				// 6.8/6.9 flash / deepseek-flash models; deepseek-v4-pro disables
+				// via the thinking object and always-on kimi-k3 / glm-5.3 mirror
+				// their native reasoning_effort-only contract.
+				if (model === "kimi-k3" || model === "glm-5.3") {
 					if (thinking && effort) {
 						body.reasoning_effort = effort;
 					}
@@ -522,7 +549,8 @@ export class OpenAICompatibleClient {
 					// effortMenu: "none-high" so the picker only sends none or high.
 					body.reasoning_effort = thinking ? (effort ?? "high") : "none";
 				} else {
-					// sensenova-6.8-flash-lite: none|low|medium|high.
+					// sensenova-6.8-flash-lite / 6.9-flash / deepseek-flash:
+					// reasoning_effort domain includes literal "none".
 					body.reasoning_effort = thinking ? (effort ?? "high") : "none";
 				}
 				break;
@@ -531,46 +559,45 @@ export class OpenAICompatibleClient {
 			case "zai":
 			case "kuae":
 				// Zhipu/Z.AI pay-as-you-go and the KUAE coding host. The
-				// always-thinking GLM-5.3 family takes reasoning_effort
+				// always-thinking GLM-5.3 / 5.4 family takes reasoning_effort
 				// only (enforced upstream via ALWAYS_THINKING_MODEL_IDS);
-				// GLM-5.2 is always-on with high|max (menu-clamped);
-				// toggle models (4.7 / 5-turbo / 5v-turbo) take the
-				// thinking object.
+				// GLM-5.2 on pay-as-you-go is hybrid (thinking object plus
+				// high|max reasoning_effort when enabled), like the other
+				// toggle models (4.7 / 5-turbo / 5v-turbo).
 				if (
 					model === "glm-5.4" ||
 					model === "glm-5.3" ||
 					model === "glm-5.3-flash" ||
 					model === "glm-5.3-flashx" ||
-					model === "glm-5.3-highspeed" ||
-					model === "glm-5.2"
+					model === "glm-5.3-highspeed"
 				) {
 					if (thinking && effort) {
 						body.reasoning_effort = effort;
 					}
 				} else {
 					body.thinking = { type: thinking ? "enabled" : "disabled" };
+					if (thinking && effort) {
+						body.reasoning_effort = effort;
+					}
 				}
 				break;
 
 			case "volcengine-ark":
 				// Ark pay-as-you-go mirrors the plan endpoints: thinking
-				// object + native reasoning_effort. The dated GLM-5.3-Flash
-				// snapshot is always-on (effort only, like the plans).
-				// Doubao and GLM-5.2 pass their menu value through (Medium
-				// included). The DeepSeek GA snapshots follow the plan
-				// DeepSeek contract — max is remapped to high server-side,
-				// so send high explicitly like the volcengine branch does.
-				if (model === "glm-5-3-flash-260828") {
+				// object + native reasoning_effort. The dated GLM-5.3-Flash,
+				// GLM-5.4 and Kimi K3.1 Pro snapshots are always-on (effort
+				// only, no thinking object).
+				if (
+					model === "glm-5-3-flash-260828" ||
+					model === "kimi-k3-1-pro-261024" ||
+					model === "glm-5-4-261123"
+				) {
 					if (thinking && effort) {
 						body.reasoning_effort = effort;
 					}
 				} else {
 					body.thinking = { type: thinking ? "enabled" : "disabled" };
 					if (thinking && effort) {
-						// models.dev: deepseek-v4-flash-ga-260731 and
-						// deepseek-v4-pro-ga-260813 have domain
-						// minimal|low|medium|high (no max). Catalog marks them
-						// four-level so picker never sends max; pass through as-is.
 						body.reasoning_effort = effort;
 					}
 				}

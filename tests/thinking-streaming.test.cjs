@@ -324,10 +324,63 @@ for (const vendorId of ["minimax", "minimax-intl"]) {
 		}]);
 		assert.equal("reasoning_content" in requests[0].body.messages[0], false);
 	});
+
+	test(`${vendorId}/DeepSeek-Flash: split reasoning_content passthrough and literal tags kept in text`, async (t) => {
+		const chunks = [
+			makeDeltaChunk({ reasoning_content: "step one " }),
+			makeDeltaChunk({ reasoning_content: "step two" }),
+			makeDeltaChunk({ content: "Use <think>literal</think> tags." }),
+		];
+		const { parts, requests } = await runStream(t, vendorId, "DeepSeek-Flash", chunks);
+		assert.deepEqual(requests[0].body.thinking, { type: "adaptive" });
+		assert.equal(requests[0].body.reasoning_effort, "high");
+		assert.deepEqual(parts.filter((p) => p instanceof MockLanguageModelThinkingPart)
+			.map((p) => p.value), ["step one ", "step two"]);
+		assert.equal(parts.filter((p) => p instanceof MockLanguageModelTextPart)
+			.map((p) => p.value).join(""), "Use <think>literal</think> tags.");
+	});
+
+	test(`${vendorId}/DeepSeek-Flash: tool round-trip echoes split reasoning without backfilling`, async (t) => {
+		const user = {
+			role: mockVscode.LanguageModelChatMessageRole.User,
+			content: [new MockLanguageModelTextPart("Inspect")],
+		};
+		const first = await runStream(t, vendorId, "DeepSeek-Flash", [
+			makeDeltaChunk({ reasoning_content: "inspect " }),
+			makeDeltaChunk({ reasoning_content: "catalog" }),
+			makeDeltaChunk({ content: "Reading." }),
+			makeDeltaChunk({ tool_calls: [{
+				index: 0, id: "call_1", type: "function",
+				function: { name: "read", arguments: '{"path":"src/models.ts"}' },
+			}] }, "tool_calls"),
+		]);
+		const history = [
+			user,
+			{ role: mockVscode.LanguageModelChatMessageRole.Assistant, content: first.parts },
+			{ role: mockVscode.LanguageModelChatMessageRole.User,
+				content: [new MockLanguageModelToolResultPart("call_1", "definitions")] },
+			{ role: mockVscode.LanguageModelChatMessageRole.Assistant,
+				content: [new MockLanguageModelToolCallPart("call_2", "read", { path: "package.json" })] },
+			{ role: mockVscode.LanguageModelChatMessageRole.User,
+				content: [new MockLanguageModelToolResultPart("call_2", "manifest")] },
+		];
+		const { requests } = await runStream(t, vendorId, "DeepSeek-Flash", [], {}, history);
+		const sent = requests[0].body.messages;
+		assert.equal(sent[1].reasoning_content, "inspect catalog");
+		assert.equal("reasoning_content" in sent[3], false);
+
+		const disabled = await runStream(t, vendorId, "DeepSeek-Flash", [
+			makeDeltaChunk({ reasoning_content: "hidden" }),
+			makeDeltaChunk({ content: "visible" }, "stop"),
+		], { modelConfiguration: { reasoningEffort: "none" } });
+		assert.deepEqual(disabled.requests[0].body.thinking, { type: "disabled" });
+		assert.equal(disabled.parts.filter((p) => p instanceof MockLanguageModelThinkingPart).length, 0);
+	});
 }
 
 for (const vendorId of ["stepfun-step-plan", "stepfun-step-plan-cn"]) {
 	for (const model of getVendorConfig(vendorId).models) {
+		if (model.id === "deepseek-v4.1-flash") continue;
 		test(`${vendorId}/${model.id}: legacy None still streams reasoning and tool calls`, async (t) => {
 			const { parts, requests } = await runStream(t, vendorId, model.id, [
 				makeDeltaChunk({ reasoning_content: "plan ", content: "" }),
@@ -352,6 +405,35 @@ for (const vendorId of ["stepfun-step-plan", "stepfun-step-plan-cn"]) {
 			assert.deepEqual(tools[0].input, { path: "src/models.ts" });
 		});
 	}
+
+	test(`${vendorId}/deepseek-v4.1-flash: legacy None sends reasoning_effort none and suppresses thinking parts`, async (t) => {
+		const { parts, requests } = await runStream(t, vendorId, "deepseek-v4.1-flash", [
+			makeDeltaChunk({ reasoning_content: "hidden " }),
+			makeDeltaChunk({ reasoning_content: "plan" }),
+			makeDeltaChunk({ content: "answer" }),
+			makeDeltaChunk({ tool_calls: [{
+				index: 0, id: "call_1", type: "function",
+				function: { name: "read", arguments: '{"path":"src/models.ts"}' },
+			}] }, "tool_calls"),
+		], { modelOptions: { thinkingBudget: "none" } });
+		assert.equal(requests[0].body.reasoning_format, "deepseek-style");
+		assert.equal(requests[0].body.reasoning_effort, "none");
+		assert.equal("thinking" in requests[0].body, false);
+		assert.equal(parts.filter((p) => p instanceof MockLanguageModelThinkingPart).length, 0);
+		assert.deepEqual(parts.filter((p) => p instanceof MockLanguageModelTextPart)
+			.map((p) => p.value), ["answer"]);
+		assert.equal(parts.filter((p) => p instanceof MockLanguageModelToolCallPart).length, 1);
+	});
+
+	test(`${vendorId}/deepseek-v4.1-flash: effort low streams reasoning parts`, async (t) => {
+		const { parts, requests } = await runStream(t, vendorId, "deepseek-v4.1-flash", [
+			makeDeltaChunk({ reasoning_content: "light thought" }),
+			makeDeltaChunk({ content: "done" }, "stop"),
+		], { modelConfiguration: { reasoningEffort: "low" } });
+		assert.equal(requests[0].body.reasoning_effort, "low");
+		assert.deepEqual(parts.filter((p) => p instanceof MockLanguageModelThinkingPart)
+			.map((p) => p.value), ["light thought"]);
+	});
 }
 
 test("reasoningEffort none suppresses thinking output for reasoning_content and inline <think> tags", async (t) => {
