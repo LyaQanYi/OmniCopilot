@@ -386,10 +386,14 @@ function supportsReasoningContent(vendorId?: string, modelId?: string): boolean 
 			// reasoning_content; Doubao Seed models use encrypted thinking.
 			return modelId?.startsWith("deepseek-") === true;
 		case "volcengine-ark":
+			// Exact IDs from Ark's plaintext reasoning_content echo list; other
+			// GLM/Kimi/Doubao snapshots are not on it.
 			return (
 				modelId?.startsWith("deepseek-") === true ||
 				modelId === "glm-5-2-260617" ||
-				modelId === "doubao-seed-2-0-pro-260215"
+				modelId === "glm-5-4-261123" ||
+				modelId === "doubao-seed-2-0-pro-260215" ||
+				modelId === "doubao-seed-2-0-mini-260428"
 			);
 		case "deepseek":
 		case "qwen":

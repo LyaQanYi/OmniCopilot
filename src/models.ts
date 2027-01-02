@@ -3661,6 +3661,7 @@ const VOLCENGINE_ARK_MODELS: ModelInfo[] = [
 		thinking: true,
 		thinkingEffortSupport: true,
 		effortMenu: "low-high-max",
+		needsReasoningBackfillWhenThinking: true,
 		capabilities: { imageInput: true, toolCalling: true },
 	},
 	{

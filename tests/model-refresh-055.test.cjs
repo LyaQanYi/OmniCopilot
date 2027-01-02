@@ -247,15 +247,21 @@ test("0.5.5 global catalog integrity: 33 vendors, unique IDs, 231 models, packag
 	assert.deepEqual(Object.keys(EXPECTED_LINEUPS).sort(), VENDOR_CONFIGS.map((v) => v.vendorId).sort());
 });
 
-test("both README provider tables list every catalog model ID verbatim", () => {
+test("both README provider tables list exactly the catalog model IDs, in catalog order", () => {
 	for (const file of ["README.md", "README.zh-CN.md"]) {
 		const lines = readFileSync(join(__dirname, "..", file), "utf8").split("\n");
 		for (const vendor of VENDOR_CONFIGS) {
-			const row = lines.find((line) => line.includes(`| \`${vendor.vendorId}\` |`));
-			assert.ok(row, `${file} missing row for ${vendor.vendorId}`);
-			for (const model of vendor.models) {
-				assert.ok(row.includes(model.id), `${file} ${vendor.vendorId} missing ${model.id}`);
-			}
+			const rows = lines.filter((line) => line.includes(`| \`${vendor.vendorId}\` |`));
+			assert.equal(rows.length, 1, `${file} must have exactly one row for ${vendor.vendorId}`);
+			// Rows are `| Provider | Vendor ID | Models |`; whole-ID comparison catches
+			// stale entries and IDs that are substrings of others (k3 vs k3.1-pro).
+			const cells = rows[0].split("|").map((cell) => cell.trim());
+			assert.equal(cells.length, 5, `${file} ${vendor.vendorId} row shape`);
+			assert.deepEqual(
+				cells[3].split(",").map((id) => id.trim()),
+				vendor.models.map((model) => model.id),
+				`${file} ${vendor.vendorId} model list`,
+			);
 		}
 	}
 });
@@ -645,6 +651,56 @@ test("volcengine-ark: effort-only snapshots vs hybrid thinking-object snapshots"
 	assert.deepEqual(dsOff.body.thinking, { type: "disabled" });
 	assert.equal("reasoning_effort" in dsOff.body, false);
 });
+
+test("volcengine-ark: reasoning_content echo follows Ark's plaintext list by exact model ID", async (t) => {
+	const toolLoop = [
+		userMessage(),
+		assistantToolCall("call_1", "prior reasoning"),
+		toolResult("call_1"),
+		assistantToolCall("call_2"),
+		toolResult("call_2"),
+	];
+
+	const glm54 = await capture(t, "volcengine-ark", "glm-5-4-261123", effort("high"), toolLoop, TOOLS);
+	assert.equal(glm54.body.messages[1].reasoning_content, "prior reasoning");
+	assert.equal(glm54.body.messages[3].reasoning_content, "");
+
+	// On the plaintext list, but Ark does not require the field: echo only, no "" backfill.
+	const mini = await capture(t, "volcengine-ark", "doubao-seed-2-0-mini-260428", effort("high"), toolLoop, TOOLS);
+	assert.equal(mini.body.messages[1].reasoning_content, "prior reasoning");
+	assert.equal("reasoning_content" in mini.body.messages[3], false);
+
+	const pro = await capture(t, "volcengine-ark", "doubao-seed-2-0-pro-260215", effort("high"), toolLoop, TOOLS);
+	assert.equal(pro.body.messages[1].reasoning_content, "prior reasoning");
+	assert.equal(pro.body.messages[3].reasoning_content, "");
+
+	for (const modelId of [
+		"glm-5-3-flash-260828", "kimi-k3-1-pro-261024",
+		"doubao-seed-2-0-lite-260428", "doubao-seed-2-2-turbo-261215",
+	]) {
+		const { body } = await capture(t, "volcengine-ark", modelId, effort("high"), toolLoop, TOOLS);
+		for (const index of [1, 3]) {
+			assert.equal("reasoning_content" in body.messages[index], false, `${modelId} message ${index}`);
+		}
+	}
+});
+
+for (const vendorId of ["volcengine", "volcengine-agent-plan"]) {
+	test(`${vendorId}: hosted GLM/Kimi stay off the reasoning_content echo list`, async (t) => {
+		for (const modelId of ["glm-5.4", "kimi-k3.1-pro", "kimi-k3.2-flash"]) {
+			const { body } = await capture(t, vendorId, modelId, effort("high"), [
+				userMessage(),
+				assistantToolCall("call_1", "prior reasoning"),
+				toolResult("call_1"),
+				assistantToolCall("call_2"),
+				toolResult("call_2"),
+			], TOOLS);
+			for (const index of [1, 3]) {
+				assert.equal("reasoning_content" in body.messages[index], false, `${modelId} message ${index}`);
+			}
+		}
+	});
+}
 
 // ─── SCNet ───────────────────────────────────────────────────────────────────
 

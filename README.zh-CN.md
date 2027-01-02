@@ -103,6 +103,7 @@
 - [ ] 测试未实测的 models.dev 口径提供方：腾讯混元 Coding/Token Plan/TokenHub、阶跃 Step Plan（国际+CN）、SCNet、Umans、LongCat、夸娥、火山 Ark 按量
 - [ ] 将 vendor 专属序列化开关下沉为 `VendorConfig` 标志位（`outputLimitField`、`acceptsReasoningContent`、`kimiHeaders`、`mimoReasoningContract`、`maxCompletionTokens`、`toolStream`），替代目前散落在 api.ts / provider.ts / extension.ts 的按 vendor ID 的 OR 判断链（review #24，0.5.0 延后）
 - [ ] 继续扩充自动化序列化测试（`node --test`）：在 `tests/*.test.cjs` 已覆盖的 231 模型目录/菜单与工具循环回填断言基础上，补全各模型 THINKING_BUDGET 映射矩阵与剩余厂商边界用例
+- [ ] 支持火山加密思考豆包快照的 `encrypted_content` 回传（目前既不解析也不回传；Ark 不会因缺少该字段而拒绝请求）
 - [ ] 验证思考力度（DeepSeek None/High/Max；其他 None/Low/Medium/High 或 None/On）在各提供方上是否真实生效
 - [ ] 决定 0.5.0 是否走 marketplace pre-release 通道发布（尚有 10 家提供方未实测）
 - [ ] 未完待续……
@@ -138,7 +139,8 @@
     - `tc-code-latest`（Coding Plan 与 Token Plan）：非思考 Auto 路由——选择器无菜单，请求体也不携带思考字段。
   - **火山 Coding / Agent 与 Ark 按量**：
     - 火山 `doubao-seed-evolving` / `2.2-turbo` / `coze-2.2-turbo` / `kimi-k2.8-preview` 与 Ark `doubao-seed-evolving` / `2-2-turbo-261215` / `coze-2-2-turbo-261215`：None / Low / High / Max（`thinking` 对象 + effort）；火山/Ark 较早的豆包快照为 None / Low / Medium / High。
-    - 火山/Ark DeepSeek `v4-flash`/`v4-pro`（Ark 为 `-ga-*`）：None / Low / High；`deepseek-v4.1-flash*`（Ark 为 `deepseek-v4-1-flash-*`）：None / Low / High / Max——`thinking` 对象 + `reasoning_effort`；DeepSeek 轮次回传 `reasoning_content` 并在工具循环补空串（豆包为加密思考，不回传 `reasoning_content`）。
+    - 火山/Ark DeepSeek `v4-flash`/`v4-pro`（Ark 为 `-ga-*`）：None / Low / High；`deepseek-v4.1-flash*`（Ark 为 `deepseek-v4-1-flash-*`）：None / Low / High / Max——`thinking` 对象 + `reasoning_effort`。
+    - `reasoning_content` 回传范围：三个端点上的托管 DeepSeek，以及 Ark 官方明文回传列表中的非 DeepSeek 模型 `glm-5-2-260617`、`glm-5-4-261123`、`doubao-seed-2-0-pro-260215`（与 DeepSeek 一样在工具循环补空串）和 `doubao-seed-2-0-mini-260428`（仅回传、不补空串）。其余豆包快照为加密思考，其余托管 GLM/Kimi 不在该列表内，均不回传 `reasoning_content`。
     - 火山 `minimax-m4`（仅 Agent Plan）为 None / On 开关。
   - **阶跃 Step Plan**：`step-5` → Low / Medium / High / XHigh / Max；`step-3.7-flash` → Low / Medium / High（默认 Medium）；`step-3.5-flash` / `2603` → Low / High（默认 High）——原生 Step 模型思考恒开、无 None 开关。托管 `deepseek-v4.1-flash` → None / Low / High / Max，关闭时发 `reasoning_effort: "none"`。
   - **SCNet**：`DeepSeek-*` → None / High / Max（`enable_thinking` + `reasoning_effort`）；`Kimi-K3.1-Pro` → Low / High / Max（仅 `reasoning_effort`）；`Qwen3.8-Max` / `Qwen3.8-Flash` → None / On 开关（`enable_thinking`）；其余锁定的 GLM/Kimi/MiniMax 条目不提供菜单。
@@ -268,7 +270,7 @@ src/
 - **MiniMax**：两地新增 `DeepSeek-Flash`，采用新增菜单 `none-low-medium-high-xhigh-max`（`thinking` `adaptive`/`disabled` + `reasoning_effort`，使用 `max_completion_tokens`，回传 `reasoning_content` 且不伪造缺失思考）。
 - **Alibaba Token Plan（`qwen`）**：新增 `qwen4-35b-a3b`（`low/high/xhigh`）、`glm-5.4` 与 `deepseek-v4.1-flash-1214`；`auto` 现只发送 `enable_thinking`；`qwen3.8-max`/`flash` 组合 `enable_thinking` + `reasoning_effort`（不发 `thinking_budget`）；托管 `glm-5.4`/`5.3` 只发 `reasoning_effort`。
 - **Alibaba Coding Plan**：国内与国际对齐官方 6 款（`qwen3.7-plus`、`qwen3.6-plus`、`qwen3.5-plus`、`glm-5`、`kimi-k2.5`、`MiniMax-M2.5`）。
-- **火山 Coding / Agent / Ark**：对齐最新套餐矩阵与带日期快照；`glm-5.3`（`2027-01-05 14:00 UTC+8`）、`kimi-k2.8-preview` 与 `deepseek-v4-flash`（`2027-01-06 14:00 UTC+8`）在到期前保留并附退役 tooltip；Ark 移除已过 EOS（`2026-11-24`）的 `doubao-seed-2-0-code-preview-260215`，并在 `doubao-seed-2-0-pro-260215` 上标注 `EOS 2027-01-22`。托管 DeepSeek 回传 `reasoning_content` 并在工具循环补空串；豆包加密思考不回传。
+- **火山 Coding / Agent / Ark**：对齐最新套餐矩阵与带日期快照；`glm-5.3`（`2027-01-05 14:00 UTC+8`）、`kimi-k2.8-preview` 与 `deepseek-v4-flash`（`2027-01-06 14:00 UTC+8`）在到期前保留并附退役 tooltip；Ark 移除已过 EOS（`2026-11-24`）的 `doubao-seed-2-0-code-preview-260215`，并在 `doubao-seed-2-0-pro-260215` 上标注 `EOS 2027-01-22`。托管 DeepSeek 回传 `reasoning_content` 并在工具循环补空串，Ark `glm-5-2-260617`、`glm-5-4-261123`、`doubao-seed-2-0-pro-260215` 同样处理；Ark `doubao-seed-2-0-mini-260428` 仅回传、不补空串；加密思考的豆包快照不回传。
 - **腾讯**：Coding Plan 仅保留 `tc-code-latest`（不发送思考字段）。通用 Token Plan 基础 URL 迁移至 `https://tokenhub.tencentmaas.com/plan/v3`，与 TokenHub 同步扩展为 12 款：`hy4`/`hy4-flash`（`none-high`，`thinking` 对象——绝不发字面量 `"no_think"`）、`glm-5.2`（`none-high-max`）、`glm-5.4`/`5.3`/`5.3-flash`/`5.3-flashx` 与 `kimi-k3`/`k3.1-pro`（仅 effort）、DeepSeek（`none-low-high-max`，回传真实 `reasoning_content` 但不伪造缺失思考）。Token Plan 的 `hy3` 在 `2026-12-30` 停服前移除，TokenHub 继续保留（192K/128K，`none-low-high`）。
 - **阶跃、SCNet、硅基流动、商汤、Umans、LongCat、MiMo**：阶跃两地对齐 5 款（新增支持 `reasoning_effort: "none"` 关闭思考的 `deepseek-v4.1-flash`，从选择器移除 `step-5-preview` 与国内 `step-router-v1`）；SCNet 新增 `DeepSeek-V4.1-Flash-1017` 与仅 effort 的 `Kimi-K3.1-Pro`；硅基流动国际（14 款）与国内（8 款）更新阵容（`gpt-oss-120b` 标记 `toolCalling: false`）；商汤新增 `sensenova-6.9-flash`、`deepseek-flash`、`glm-5.3`；Umans 新增 `umans-glm-5.4`、`umans-kimi-k3.1-pro` 与思考锁定的 `umans-ergo` 并移除退役别名；LongCat 切换为 `LongCat-2.5` 与 `LongCat-2.6-Flash-Preview`；MiMo Token Plan 新增 `mimo-v2.6-pro-ultraspeed`（限 Pro/Max 档位）并仅在工具调用轮回填 `reasoning_content`。
 - **验证说明**：463 项自动化测试全部通过（`npm test`），其中新增 `tests/model-refresh-055.test.cjs` 80 项用例并更新了 MiniMax/Kimi/阶跃/流式测试。所有测试均 mock HTTP 响应——**未持有 API Key，未进行真实厂商 API 实测**，选择器变更也不会自动迁移已保存的模型选择。扩展与锁文件版本统一为 **0.5.5**。
