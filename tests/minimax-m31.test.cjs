@@ -51,14 +51,16 @@ for (const vendorId of ["minimax", "minimax-intl"]) {
 	test(`${vendorId}: current model catalog and official endpoint`, () => {
 		const vendor = getVendorConfig(vendorId);
 		assert.deepEqual(vendor.models.map((model) => model.id), [
-			"MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3",
+			"MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3", "DeepSeek-Flash",
 		]);
 		assert.equal(vendor.defaultBaseUrl, vendorId === "minimax"
 			? "https://api.minimax.cn/v1" : "https://api.minimax.io/v1");
 		for (const model of vendor.models) {
 			assert.equal(model.baseUrl, vendor.defaultBaseUrl);
 			assert.equal(model.maxInputTokens, 1000000);
-			assert.equal(model.maxOutputTokens, model.id === "MiniMax-M4" ? 262144 : 524288);
+			const expectedOutput = model.id === "MiniMax-M4" ? 262144
+				: model.id === "DeepSeek-Flash" ? 393216 : 524288;
+			assert.equal(model.maxOutputTokens, expectedOutput);
 			assert.deepEqual(model.capabilities, { imageInput: true, toolCalling: true });
 		}
 	});
@@ -102,4 +104,35 @@ for (const vendorId of ["minimax", "minimax-intl"]) {
 		assert.deepEqual(body.thinking, { type: "disabled" });
 		assert.equal("reasoning_effort" in body, false);
 	});
+	test(`${vendorId}/DeepSeek-Flash: default menu, adaptive thinking and completion tokens`, async (t) => {
+		const { model, body } = await captureRequest(t, vendorId, "DeepSeek-Flash", {
+			modelOptions: { maxTokens: 4096 },
+		});
+		const menu = model.configurationSchema.properties.reasoningEffort;
+		assert.deepEqual(menu.enum, ["none", "low", "medium", "high", "xhigh", "max"]);
+		assert.equal(menu.default, "high");
+		assert.equal(body.reasoning_effort, "high");
+		assert.deepEqual(body.thinking, { type: "adaptive" });
+		assert.equal(body.max_completion_tokens, 4096);
+		assert.equal("max_tokens" in body, false);
+		assert.equal("reasoning_format" in body, false);
+	});
+	for (const effort of ["low", "medium", "high", "xhigh", "max"]) {
+		test(`${vendorId}/DeepSeek-Flash: picker effort ${effort}`, async (t) => {
+			const { body } = await captureRequest(t, vendorId, "DeepSeek-Flash", {
+				modelConfiguration: { reasoningEffort: effort },
+			});
+			assert.equal(body.reasoning_effort, effort);
+			assert.deepEqual(body.thinking, { type: "adaptive" });
+		});
+	}
+	for (const legacy of [false, true]) {
+		test(`${vendorId}/DeepSeek-Flash: ${legacy ? "legacy" : "picker"} None disables thinking`, async (t) => {
+			const { body } = await captureRequest(t, vendorId, "DeepSeek-Flash", legacy
+				? { modelOptions: { thinkingBudget: "none" } }
+				: { modelConfiguration: { reasoningEffort: "none" } });
+			assert.deepEqual(body.thinking, { type: "disabled" });
+			assert.equal("reasoning_effort" in body, false);
+		});
+	}
 }

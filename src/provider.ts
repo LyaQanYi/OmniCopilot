@@ -375,7 +375,26 @@ function supportsReasoningContent(vendorId?: string, modelId?: string): boolean 
 	switch (vendorId) {
 		case "minimax":
 		case "minimax-intl":
-			return modelId === "MiniMax-M4" || modelId === "MiniMax-M3.1-Flash";
+			return (
+				modelId === "MiniMax-M4" ||
+				modelId === "MiniMax-M3.1-Flash" ||
+				modelId === "DeepSeek-Flash"
+			);
+		case "volcengine":
+		case "volcengine-agent-plan":
+			// Ark-hosted DeepSeek V4/V4.1 models return plaintext
+			// reasoning_content; Doubao Seed models use encrypted thinking.
+			return modelId?.startsWith("deepseek-") === true;
+		case "volcengine-ark":
+			// Exact IDs from Ark's plaintext reasoning_content echo list; other
+			// GLM/Kimi/Doubao snapshots are not on it.
+			return (
+				modelId?.startsWith("deepseek-") === true ||
+				modelId === "glm-5-2-260617" ||
+				modelId === "glm-5-4-261123" ||
+				modelId === "doubao-seed-2-0-pro-260215" ||
+				modelId === "doubao-seed-2-0-mini-260428"
+			);
 		case "deepseek":
 		case "qwen":
 		case "moonshot":
@@ -399,6 +418,8 @@ function supportsReasoningContent(vendorId?: string, modelId?: string): boolean 
 		case "alibaba-coding-plan":
 		case "alibaba-coding-plan-cn":
 		case "tencent-coding-plan":
+		case "tencent-token-plan":
+		case "tencent-tokenhub":
 			return true;
 		default:
 			return false;
